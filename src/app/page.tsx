@@ -12,6 +12,7 @@ import {
   TimeTile,
 } from "@/components/bento/tiles";
 import JsonLd from "@/components/JsonLd";
+import PageTransition from "@/components/PageTransition";
 import {
   getAbouts,
   getBrands,
@@ -19,10 +20,10 @@ import {
   getProjects,
   getSettings,
   getSkills,
-  getTags,
   getTestimonials,
 } from "@/lib/api";
 import { getContributions } from "@/lib/github";
+import { splitProjects } from "@/lib/projects";
 import {
   FALLBACK_EMAIL,
   FALLBACK_GITHUB,
@@ -39,10 +40,9 @@ import ContactSection from "@/sections/ContactSection";
 import { AboutSection, BrandsStrip, ExperienceSection, WorkSection } from "@/sections/HomeSections";
 
 export default async function Home() {
-  const [settings, projects, tags, abouts, skills, experiences, testimonials, brands] = await Promise.all([
+  const [settings, projects, abouts, skills, experiences, testimonials, brands] = await Promise.all([
     getSettings(),
     getProjects(),
-    getTags(),
     getAbouts(),
     getSkills(),
     getExperiences(),
@@ -54,54 +54,57 @@ export default async function Home() {
   const email = settings.email ?? FALLBACK_EMAIL;
   const github = githubProfile(settings.socials) ?? FALLBACK_GITHUB;
   const contributions = await getContributions(github.username);
-  const featured = projects.find((project) => project.is_featured) ?? projects[0];
+  const { caseStudies } = splitProjects(projects);
+  const featured = caseStudies[0];
 
   return (
-    <main id="main" className="pt-20 sm:pt-24">
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Person",
-          name,
-          jobTitle: settings.title ?? undefined,
-          description: settings.bio ?? settings.tagline ?? undefined,
-          email: `mailto:${email}`,
-          image: settings.avatar ?? undefined,
-          url: SITE_URL,
-          sameAs: settings.socials.map((social) => social.url),
-        }}
-      />
+    <PageTransition>
+      <main id="main" className="pt-20 sm:pt-24">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "Person",
+            name,
+            jobTitle: settings.title ?? undefined,
+            description: settings.bio ?? settings.tagline ?? undefined,
+            email: `mailto:${email}`,
+            image: settings.avatar ?? undefined,
+            url: SITE_URL,
+            sameAs: settings.socials.map((social) => social.url),
+          }}
+        />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <BentoGrid label="Overview">
-          <IntroTile
-            name={name}
-            title={settings.title ?? FALLBACK_TITLE}
-            tagline={settings.tagline ?? FALLBACK_TAGLINE}
-            resumeUrl={settings.resume ?? FALLBACK_RESUME}
-            bookingUrl={settings.cal_url ?? "/#contact"}
-            githubUrl={github.url}
-          />
-          <StatusTile status={settings.availability.status} message={settings.availability.message} />
-          <TimeTile timeZone={settings.timezone || FALLBACK_TIMEZONE} />
-          <StackTile skills={skills} />
-          {featured && <FeaturedProjectTile project={featured} />}
-          <TestimonialTile testimonials={testimonials} />
-          <NowTile
-            text={settings.now.text ?? "Redesigning this portfolio as a live dashboard."}
-            updatedAt={settings.now.updated_at}
-          />
-          <ContactTile email={email} />
-          <GitHubTile username={github.username} url={github.url} contributions={contributions} />
-          <ExperienceTile experiences={experiences} />
-        </BentoGrid>
-      </div>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <BentoGrid label="Overview">
+            <IntroTile
+              name={name}
+              title={settings.title ?? FALLBACK_TITLE}
+              tagline={settings.tagline ?? FALLBACK_TAGLINE}
+              resumeUrl={settings.resume ?? FALLBACK_RESUME}
+              bookingUrl={settings.cal_url ?? "/#contact"}
+              githubUrl={github.url}
+            />
+            <StatusTile status={settings.availability.status} message={settings.availability.message} />
+            <TimeTile timeZone={settings.timezone || FALLBACK_TIMEZONE} />
+            <StackTile skills={skills} />
+            {featured && <FeaturedProjectTile project={featured} />}
+            <TestimonialTile testimonials={testimonials} />
+            <NowTile
+              text={settings.now.text ?? "Redesigning this portfolio as a live dashboard."}
+              updatedAt={settings.now.updated_at}
+            />
+            <ContactTile email={email} />
+            <GitHubTile username={github.username} url={github.url} contributions={contributions} />
+            <ExperienceTile experiences={experiences} />
+          </BentoGrid>
+        </div>
 
-      <WorkSection projects={projects} tags={tags} />
-      <AboutSection abouts={abouts} />
-      <BrandsStrip brands={brands} />
-      <ExperienceSection skills={skills} experiences={experiences} />
-      <ContactSection email={email} phone={settings.phone ?? FALLBACK_PHONE} calUrl={settings.cal_url} />
-    </main>
+        <WorkSection caseStudies={caseStudies} total={projects.length} />
+        <AboutSection abouts={abouts} />
+        <BrandsStrip brands={brands} />
+        <ExperienceSection skills={skills} experiences={experiences} />
+        <ContactSection email={email} phone={settings.phone ?? FALLBACK_PHONE} calUrl={settings.cal_url} />
+      </main>
+    </PageTransition>
   );
 }

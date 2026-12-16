@@ -17,7 +17,9 @@ import {
 import profile from "@/assets/images/profile.webp";
 import CopyButton from "@/components/CopyButton";
 import CountUp from "@/components/CountUp";
+import ProjectMedia from "@/components/project/ProjectMedia";
 import type { Contributions } from "@/lib/github";
+import { visibleTags } from "@/lib/projects";
 import type { AvailabilityStatus, ExperienceGroup, Project, Skill, Testimonial } from "@/types/api";
 
 import AudienceSwitch from "./AudienceSwitch";
@@ -241,19 +243,14 @@ export function GitHubTile({ username, url, contributions }: { username: string;
 /* ------------------------------------------------------------------ Featured project */
 
 export function FeaturedProjectTile({ project }: { project: Project }) {
-  const tags = project.tags.filter((tag) => tag.slug !== "all").slice(0, 3);
+  const tags = visibleTags(project.tags).slice(0, 3);
 
   return (
     <Tile order={ORDER.featured} className="group/project min-h-64 overflow-hidden p-0 sm:col-span-2">
-      {project.image && (
-        <Image
-          src={project.image}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 560px, (min-width: 640px) 100vw, 100vw"
-          className="-z-10 object-cover object-top transition-transform duration-300 group-hover/project:scale-[1.03]"
-        />
-      )}
+      {/* Morphs into the case-study hero when the tile is clicked. */}
+      <div className="absolute inset-0 -z-10 transition-transform duration-300 group-hover/project:scale-[1.03]">
+        <ProjectMedia project={project} shared sizes="(min-width: 1024px) 560px, 100vw" className="size-full" />
+      </div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/55 to-black/10" />
 
       <div className="flex flex-1 flex-col p-5 text-white">
@@ -263,7 +260,11 @@ export function FeaturedProjectTile({ project }: { project: Project }) {
         <div className="mt-auto pt-10">
           <p className="text-2xl font-semibold">
             {/* Stretched link: the whole tile is clickable, but it is announced once. */}
-            <Link href={`/projects/${project.slug}`} className="after:absolute after:inset-0 after:rounded-2xl">
+            <Link
+              href={`/projects/${project.slug}`}
+              transitionTypes={["nav-forward"]}
+              className="after:absolute after:inset-0 after:rounded-2xl"
+            >
               {project.title}
             </Link>
           </p>

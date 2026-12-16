@@ -64,15 +64,37 @@ export interface Project {
   title: string;
   slug: string;
   description: string | null;
+  role: string | null;
+  client: string | null;
+  year: number | null;
+  /** Case-study sections; only present on `GET /projects/{slug}`. */
+  problem?: string | null;
+  /** Markdown. */
+  approach?: string | null;
+  results?: ProjectResult[];
+  gallery?: GalleryImage[];
   /** Markdown; only present on `GET /projects/{slug}`. */
   body?: string | null;
   image: string | null;
+  /** Short muted loop (MP4/WebM); `image` is its poster. */
+  video: string | null;
   project_url: string | null;
   code_url: string | null;
   is_featured: boolean;
   tags: Tag[];
   published_at: string | null;
   updated_at: string | null;
+}
+
+export interface ProjectResult {
+  /** Short figure, e.g. "3×" or "40%". */
+  value: string;
+  label: string;
+}
+
+export interface GalleryImage {
+  image: string;
+  caption: string | null;
 }
 
 export interface Skill {

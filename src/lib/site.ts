@@ -1,11 +1,11 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 /**
- * Navbar and command-palette links. They point at home-page sections until the
- * redesign's own pages (/projects, /services, /about, …) exist.
+ * Navbar and command-palette links. Home-page anchors stand in for the pages that
+ * don't exist yet (/services, /about, … in Phase E).
  */
 export const NAV_LINKS = [
-  { label: "Work", href: "/#work" },
+  { label: "Work", href: "/projects" },
   { label: "About", href: "/#about" },
   { label: "Experience", href: "/#experience" },
   { label: "Contact", href: "/#contact" },

@@ -21,7 +21,11 @@ export default function Navbar({ name, resumeUrl }: { name: string; resumeUrl: s
   }, [menuOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-bg/75 backdrop-blur-md">
+    <header
+      // Pinned during page transitions (see globals.css).
+      style={{ viewTransitionName: "site-header" }}
+      className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-bg/75 backdrop-blur-md"
+    >
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href="/" className="group flex items-center gap-2.5 rounded-md" onClick={() => setMenuOpen(false)}>
           <span

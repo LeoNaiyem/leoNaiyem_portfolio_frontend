@@ -276,6 +276,104 @@
   }
 }
 
+/* ---- Page transitions (React <ViewTransition>, see PageTransition.tsx) ----------------
+   Browsers without the View Transitions API switch pages normally. */
+
+/* Clicks during a transition reach the live page instead of the snapshot overlay. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* A project's image morphing between a card or tile and its case-study hero. */
+::view-transition-group(.morph) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+
+@keyframes via-blur {
+  30% {
+    filter: blur(2px);
+  }
+}
+
+/* Forward: old page leaves left, new page arrives from the right. Back: the reverse. */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    120ms ease-in both vt-fade reverse,
+    250ms ease-in-out both vt-slide reverse;
+}
+
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    180ms ease-out 100ms both vt-fade,
+    250ms ease-in-out both vt-slide;
+}
+
+::view-transition-old(.nav-forward) {
+  --slide-offset: -40px;
+}
+
+::view-transition-new(.nav-forward) {
+  --slide-offset: 40px;
+}
+
+::view-transition-old(.nav-back) {
+  --slide-offset: 40px;
+}
+
+::view-transition-new(.nav-back) {
+  --slide-offset: -40px;
+}
+
+/* Any other navigation crossfades. */
+::view-transition-old(.page-fade) {
+  animation: 120ms ease-in both vt-fade reverse;
+}
+
+::view-transition-new(.page-fade) {
+  animation: 180ms ease-out 60ms both vt-fade;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-slide {
+  from {
+    translate: var(--slide-offset) 0;
+  }
+}
+
+/* The navbar stays put while content moves, as a fixed point of reference. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* Honour the visitor's "reduce motion" setting everywhere, including third-party animations. */
 @media (prefers-reduced-motion: reduce) {
   *,

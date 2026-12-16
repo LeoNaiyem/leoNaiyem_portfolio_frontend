@@ -1,22 +1,40 @@
 import Image from "next/image";
+import Link from "next/link";
+import { HiArrowRight } from "react-icons/hi";
 
+import CaseStudyCard from "@/components/project/CaseStudyCard";
 import SectionHeading from "@/components/SectionHeading";
-import type { About, Brand, ExperienceGroup, Project, Skill, Tag } from "@/types/api";
-
-import ProjectGrid from "./ProjectGrid";
+import type { About, Brand, ExperienceGroup, Project, Skill } from "@/types/api";
 
 // Sections below the bento grid. Each one moves to its own page in a later phase
-// (/projects in C; /services and /about in E), which is why they stay simple.
+// (/services and /about in Phase E), which is why they stay simple.
 
 const section = "mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6";
 
-export function WorkSection({ projects, tags }: { projects: Project[]; tags: Tag[] }) {
+/** The case studies, compact. The featured tile above already morphs, so these don't. */
+export function WorkSection({ caseStudies, total }: { caseStudies: Project[]; total: number }) {
   return (
     <section id="work" aria-labelledby="work-heading" className={section}>
-      <SectionHeading id="work-heading" eyebrow="01 — Work">
-        Things I&apos;ve built
+      <SectionHeading
+        id="work-heading"
+        eyebrow="01 — Work"
+        aside={
+          <Link
+            href="/projects"
+            transitionTypes={["nav-forward"]}
+            className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
+          >
+            All {total} projects <HiArrowRight aria-hidden className="size-4" />
+          </Link>
+        }
+      >
+        Selected work
       </SectionHeading>
-      <ProjectGrid projects={projects} tags={tags} />
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {caseStudies.map((project) => (
+          <CaseStudyCard key={project.id} project={project} variant="compact" />
+        ))}
+      </div>
     </section>
   );
 }
