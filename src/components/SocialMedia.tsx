@@ -5,7 +5,7 @@ import { FaXTwitter } from "react-icons/fa6";
 
 import type { Social, SocialPlatform } from "@/types/api";
 
-const icons: Record<SocialPlatform, { icon: IconType; label: string }> = {
+export const SOCIAL_ICONS: Record<SocialPlatform, { icon: IconType; label: string }> = {
   github: { icon: BsGithub, label: "GitHub" },
   linkedin: { icon: FaLinkedinIn, label: "LinkedIn" },
   twitter: { icon: FaXTwitter, label: "X" },
@@ -19,7 +19,7 @@ export default function SocialMedia({ socials }: { socials: Social[] }) {
   return (
     <div className="app__social">
       {socials.map(({ platform, url }) => {
-        const { icon: Icon, label } = icons[platform] ?? icons.website;
+        const { icon: Icon, label } = SOCIAL_ICONS[platform] ?? SOCIAL_ICONS.website;
 
         return (
           <a key={url} href={url} target="_blank" rel="noopener noreferrer me" aria-label={label}>

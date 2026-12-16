@@ -12,7 +12,7 @@ export default async function Home() {
   const settings = await getSettings();
 
   return (
-    <main>
+    <main id="main">
       <JsonLd
         data={{
           "@context": "https://schema.org",

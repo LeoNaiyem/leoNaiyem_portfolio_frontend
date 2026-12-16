@@ -1,26 +1,17 @@
-// Fonts are loaded with next/font in layout.tsx, which sets --font-base and --font-script.
+// Legacy styles for the sections the redesign hasn't replaced yet (Phase B).
+// The old variable names point at the theme tokens in globals.css, so these
+// sections follow light/dark mode until they are rewritten.
 
 :root {
-  --primary-color: #edf2f8;
-  --secondary-color: #ec3600;
-  --secondary-hover-color: #c42f02;
-  --black-color: #030303;
-  --lightGray-color: #e4e4e4;
-  --gray-color: #6b7688;
-  --brown-color: #46364a;
-  --white-color: #ffffff;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-  scroll-behavior: smooth;
-}
-
-body {
-  background-color: var(--primary-color);
-  font-family: var(--font-base), sans-serif;
+  --primary-color: var(--bg);
+  --secondary-color: var(--accent);
+  --secondary-hover-color: color-mix(in oklab, var(--accent) 85%, var(--fg));
+  --black-color: var(--fg);
+  --lightGray-color: var(--border);
+  --gray-color: var(--muted);
+  --brown-color: var(--muted);
+  --white-color: var(--surface);
+  --font-base: var(--font-geist-sans);
 }
 
 .app__whiteBg {
@@ -101,15 +92,9 @@ body {
   }
 }
 
+// The script font and gradient text are gone; highlighted words use the accent colour.
 .name-text {
-  font-family: var(--font-script), cursive;
-  font-size: xxx-large;
-  text-shadow: 4px 4px 4px #aaa;
-  background: #ee0000;
-  background: linear-gradient(to right, #0011ff 0%, #ff0400 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--accent);
 }
 
 .p-text {

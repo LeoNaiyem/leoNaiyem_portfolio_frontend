@@ -64,7 +64,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const url = `${SITE_URL}/projects/${project.slug}`;
 
   return (
-    <main className={`${styles.page} app__primaryBg`}>
+    <main id="main" className={`${styles.page} app__primaryBg`}>
       <JsonLd
         data={{
           "@context": "https://schema.org",

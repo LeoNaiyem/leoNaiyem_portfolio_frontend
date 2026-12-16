@@ -1,0 +1,209 @@
+# Redesign Plan: a "live bento" portfolio
+
+The redesign starts after the migration in [MIGRATION_PLAN.md](MIGRATION_PLAN.md) is deployed. It replaces the old "keep the current design" decision.
+
+## Decisions
+
+| Question | Answer |
+|---|---|
+| Audience | Freelance clients and recruiters, equally |
+| Layout | Bento dashboard |
+| 3D and motion | Medium |
+| Themes | Light and dark |
+| Extra pages | Services, Blog, About / Uses / Now, Lab |
+| Colours | Calm indigo |
+
+The home page is a dashboard of tiles that show live data: what you're available for, your local time, your GitHub activity, and what you're building now. Each tile opens a full page, and the tile grows into that page's header as it opens.
+
+Bento grids are still one of the strongest layouts in 2026. Several trend articles also warn that sites built from the same templates (or by AI) are starting to look alike. So the plan adds features that are specific to you on top of the grid.
+
+## 1. Features that make it yours
+
+| Feature | What it does | Why it helps |
+|---|---|---|
+| "Client / Recruiter" switch | A small toggle in the intro tile. It reorders the tiles and changes the buttons. **Client:** services, process, testimonials, "Book a call". **Recruiter:** experience, GitHub, case studies, "Download resume". | It serves both audiences without making the site generic. Almost no portfolios do this. |
+| Live tiles | Availability status (set in the admin panel), Dhaka time with a day/night icon, a GitHub contribution graph, "Now building…", and the latest blog post. | Shows you're active right now. The tiles refresh automatically. |
+| Tile-to-page transition | Clicking a project tile makes the tile grow into the case-study page header. Uses React's `<ViewTransition>`, which works in Next.js 16 with no extra setup (see `node_modules/next/dist/docs/01-app/02-guides/view-transitions.md`). Browsers without support switch pages normally. | It's the "how did they do that" moment, and it costs almost no performance. |
+| Command palette (Ctrl+K) | Search projects and posts, switch theme, copy your email, download your resume, jump to any page. | Developers like it, and it shows UI skill. |
+| Interactive 3D stack tile | One tile with your tech stack (Laravel, React, Next, MySQL…) orbiting a glass core. Visitors can drag to spin it. It uses the current theme colours. | The medium amount of 3D, kept in one tile so it doesn't slow the site down. |
+
+Optional extras for later: a guestbook, a short "how this site was built" page, and a printable web version of the resume.
+
+## 2. Pages
+
+```
+/                     Bento home
+/projects             All work: 3 featured case studies + a compact list of the rest
+/projects/[slug]      Case study
+/services             What you offer, process, FAQ, book a call
+/about                Story, experience timeline, photo, values
+/uses                 Your setup: tools, editor, hardware
+/now                  What you're focused on this month
+/blog, /blog/[slug]   Notes, with an RSS feed
+/lab                  Experiments and small demos
+/contact              Form + direct links (also a tile on home)
+```
+
+Home page tiles on desktop: 4 columns, 9 tiles. Research suggests 6–9 tiles before a grid starts to feel like a wall.
+
+```
+┌──────────────────────┬───────────┬───────────┐
+│ Intro (2×2)          │ ● Status  │ Dhaka     │
+│ Hi, I'm Naiyem —     │ Open to   │ 14:32 ☀   │
+│ full-stack developer │ work      │           │
+│ building Laravel +   ├───────────┴───────────┤
+│ React products.      │ 3D stack tile (2×1)   │
+│ [Hire me] [Resume]   │   drag to spin        │
+│ ( Client | Recruiter)│                       │
+├───────────┬──────────┴───────────┬───────────┤
+│ GitHub    │ Featured project     │ Now       │
+│ ▁▃▅▇▅▃    │ (2×1, video loop)    │ building… │
+├───────────┼──────────────────────┼───────────┤
+│ Latest    │ Testimonial          │ Contact   │
+│ note      │ "…"                  │ copy email│
+└───────────┴──────────────────────┴───────────┘
+```
+
+On phones the grid becomes a single column. The intro, status, featured project and contact tiles come first.
+
+## 3. Colours: calm indigo
+
+All text colours pass the WCAG AA contrast check. The current orange fails it.
+
+| Token | Light | Dark |
+|---|---|---|
+| Background | `#F8F9FC` | `#0B0C14` |
+| Tile surface | `#FFFFFF` | `#14162A` |
+| Border | `#E4E6EF` | `#262940` |
+| Text | `#0F1222` | `#E8E9F2` |
+| Muted text | `#5A6072` | `#9A9EB5` |
+| Accent (indigo) | `#5B5BF0` (about 5:1 on white) | `#8B8BFF` (about 6.7:1 on the background) |
+| Glow (violet) | `#8B5CF6` at 10–15% opacity | `#8B5CF6` at 20% opacity |
+| Status "available" | `#10B981` | `#34D399` |
+
+- **Gradients:** use them sparingly. A soft indigo-to-violet glow behind the intro tile and on hover is enough.
+- **Texture:** a very light noise texture on the background. It gives a crafted feel and moves away from the flat template look.
+- **Theme switching:** follow the visitor's system setting, with a toggle in the navbar and in the command palette. A small script runs before the page renders, so the wrong theme never flashes on load.
+
+## 4. Fonts
+
+- **Geist Sans** for text and **Geist Mono** for labels, dates and stack tags. The monospace labels make it feel like a developer's site without overdoing it. Both are free and load through `next/font`.
+- Drop the script font and the gradient text effect. They're the most dated part of the current design.
+- Bigger text: body text at 16px instead of the current 0.8rem, and large, tight headings.
+
+## 5. Motion
+
+| Where | How | Why |
+|---|---|---|
+| Opening a page | React `<ViewTransition>`: tiles grow into page headers, and pages crossfade. | Built into Next.js 16. Browsers without support switch pages normally. |
+| Scroll reveals | CSS scroll-driven animations (`animation-timeline: view()`) | Reported as shipped in Firefox 159 (October 2026), so every major browser supports them. Check caniuse before relying on it. No JavaScript needed. |
+| Tile hover | A spotlight that follows the cursor across the tile border, plus a slight lift | The modern bento feel. |
+| Small details | A toast when the email is copied, numbers that count up, magnetic buttons | Makes the site feel polished. |
+| Project filter | `motion` layout animation, applied instantly | Replaces the current 500ms delay before the cards change. |
+
+Rules:
+
+- UI animations stay under 300ms.
+- Nothing moves just for decoration.
+- The site respects the visitor's "reduce motion" setting. In that mode, animations and the 3D spin turn off.
+
+## 6. 3D: one tile, lazy-loaded
+
+Built with React Three Fiber and drei. 3D only hurts Lighthouse when it loads with the page, so:
+
+- **Static image first:** the tile shows a static image. The 3D code only downloads when the tile scrolls into view, after the main content has loaded.
+- **Fallback:** the static image stays for low-memory phones, browsers without WebGL, and "reduce motion" users.
+- **Low cost while running:**
+  - render at most 1.5× screen resolution
+  - only redraw while someone is dragging
+  - pause when the tile is off screen
+  - keep the compressed model under 200KB
+- **Budget:** mobile Lighthouse 90 or higher, and the main content showing in under 2 seconds. The current home page scores about 88, so the redesign has to be faster as well as nicer.
+
+## 7. Content
+
+**Case studies.** Every project uses the same structure: client problem → your role and constraints → approach (stack, and why) → highlights (screenshots, short video loops) → results (numbers where possible) → links. Write with the client as the subject, not "I". Add a side card with role, year, stack and links.
+
+- Three detailed case studies of the strongest projects, each with 1600×900 screenshots and a 10-second muted video loop.
+- The other 8 as a list of year, name, stack and links. This works better than 11 half-empty pages.
+- Clean up the tags: remove `ALL` and use consistent names (`React`, not `REACT JS`).
+
+**Services page.** Three offers: Laravel web apps, React/Next.js frontends, and maintenance & fixes. Each gets "what you get" and an optional "starting from" price. Then:
+
+- the process in 4 steps
+- an FAQ
+- a Cal.com "Book a 20-minute call" button
+
+**About, Uses and Now.** About is your story and an experience timeline. Uses lists your tools. Now is updated monthly from the admin panel. Together they show the personal side that recruiters and clients both look for.
+
+**Blog and Lab.** Markdown posts with code highlighting, reading time, an RSS feed and a generated social preview image per post. Lab entries are short, each with a live demo or embed.
+
+## 8. Backend changes (Laravel and Filament)
+
+- **New tables:** `posts` (blog), `lab_items`, `services`, `faqs`, `uses_items`. Each gets an admin screen and triggers revalidation on save, the same way projects do now.
+- **New settings:** phone, availability status and message, "Now" text, timezone, hero one-liner, Cal.com link.
+- **More project fields:** role, client, year, results, image gallery, video, featured order.
+- **GitHub graph:** fetched by Next.js with a GitHub token and cached for a day.
+
+## 9. Technical
+
+- **Tailwind CSS v4 instead of SCSS modules.** A redesign rewrites almost every style anyway. Tailwind v4 is built on CSS variables, which makes the bento grid and the light/dark tokens easier.
+- **Accessibility:** good contrast in both themes, visible focus outlines, a "skip to content" link, and a keyboard-friendly command palette.
+- **Quality checks:**
+  - Playwright screenshot tests in both themes
+  - a Lighthouse CI budget that blocks a change if the score drops below 90
+  - Vercel Analytics to count clicks on "Hire me" and "Resume"
+
+## 10. Phases
+
+| Phase | Work | Effort |
+|---|---|---|
+| 0 | Deploy the current site and API first (choose the API host; see Phase 3 of MIGRATION_PLAN.md), so the new site replaces Render now. The redesign then ships as an update. | 1 day |
+| A. Foundation | Colour tokens, light/dark, fonts, layout, navbar, command palette | 2–3 days |
+| B. Bento home | Tiles, live data, the Client/Recruiter switch, scroll animations | 3–4 days |
+| C. Work | New project fields, case-study page, tile-to-page transition, project list | 3 days, plus writing |
+| D. 3D tile | Stack orbit, lazy loading, fallbacks | 2 days |
+| E. New pages | Services, About/Uses/Now, Blog with RSS, Lab, including admin screens | 5–7 days |
+| F. Polish | Accessibility, Lighthouse, tests, analytics | 2 days |
+
+About 3–4 weeks of focused work.
+
+### Progress
+
+**Phase A ✅ done** (branch `redesign`, 2026-12-16)
+
+- Tailwind CSS v4 (`postcss.config.mjs`, `src/app/globals.css`) with the colour tokens above as CSS variables, plus utilities like `bg-surface`, `text-muted`, `text-accent`.
+- Light/dark: `data-theme` on `<html>`, set by an inline `<head>` script before first paint (`src/lib/theme-script.ts`). Store and hooks in `src/lib/theme.ts`: "system" by default, follows OS changes, syncs across tabs.
+- The light-theme status green `#10B981` is only 2.5:1 on white, so it's used for the dot only. Status *text* uses `--status-text` (`#047857`, 5.5:1).
+- Geist Sans and Geist Mono via `next/font`. DM Sans, Tangerine, the script logo and gradient text are gone.
+- New navbar (`src/components/Navbar.tsx`): wordmark, links, search button, theme toggle, resume button, accessible mobile menu.
+- Command palette (`src/components/CommandPalette.tsx`): Ctrl/Cmd+K, native `<dialog>`, combobox/listbox ARIA. Pages, projects, copy/send email, resume, theme, social links.
+- Toasts (`src/lib/toast.ts`, `src/components/Toaster.tsx`), "skip to content" link, global reduce-motion rule, noise texture, restyled 404.
+- **Temporary bridge:** the old home sections still use `globals.scss` and SCSS modules. Their variables now point at the new tokens so they follow the theme. In dark mode the hero's light background image is turned off. Phase B deletes all of this.
+- Nav links still point at home-page anchors (`NAV_LINKS` in `src/lib/site.ts`). Switch them to real routes as the pages ship.
+- Checked: `tsc`, ESLint, `next build` (all pages still static), and a Playwright smoke run in both themes (theme without flash, palette keyboard use, toast + clipboard, skip link, mobile menu, no console errors).
+
+## Content needed from you
+
+- [ ] A one-line pitch and a short bio
+- [ ] The 3 projects that become full case studies, plus their screenshots or videos
+- [ ] Your services, and whether to show prices
+- [ ] A good photo
+- [ ] Whether to use a Cal.com link
+
+## Sources
+
+- Web Design Trends 2026, DEV Community
+- Bento Grid CSS tutorial 2026, DEV Community
+- Web Design Trends 2026, Bubble
+- Portfolio design trends, Colorlib
+- Firefox 159 scroll animations, InfoQ
+- `animation-timeline: scroll()`, Can I use
+- Scroll-driven animations guide, WebKit
+- Building efficient Three.js scenes, Codrops
+- react-three-next starter, pmndrs
+- Three.js page speed discussion
+- Freelance case studies that win projects, 9am.works
+- Freelance portfolio guide, Webflow
+- Cooked-folio live-data portfolio, DEV Community
+- Next.js 16 view transitions guide (`node_modules/next/dist/docs/01-app/02-guides/view-transitions.md`)

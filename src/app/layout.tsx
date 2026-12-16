@@ -1,27 +1,37 @@
-import type { Metadata } from "next";
-import { DM_Sans, Tangerine } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 
+import CommandPalette from "@/components/CommandPalette";
 import Navbar from "@/components/Navbar";
-import { getSettings } from "@/lib/api";
-import { FALLBACK_NAME, FALLBACK_RESUME, SITE_URL } from "@/lib/site";
+import Toaster from "@/components/Toaster";
+import { getProjects, getSettings } from "@/lib/api";
+import { FALLBACK_EMAIL, FALLBACK_NAME, FALLBACK_RESUME, SITE_URL } from "@/lib/site";
+import { THEME_SCRIPT } from "@/lib/theme-script";
 
+import "./globals.css";
+// Legacy section styles; removed once Phase B replaces the old home-page sections.
 import "./globals.scss";
 
 // Every page must be fully static. Also makes a project added after deploy render
 // completely on its first request, so unknown slugs get a real 404 status.
 export const ensureStatic = "navigation";
 
-const dmSans = DM_Sans({
+const geistSans = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-base",
+  variable: "--font-geist-sans",
 });
 
-const tangerine = Tangerine({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: "700",
-  variable: "--font-script",
+  variable: "--font-geist-mono",
 });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f9fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0c14" },
+  ],
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
@@ -49,13 +59,36 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const settings = await getSettings();
+  const [settings, projects] = await Promise.all([getSettings(), getProjects()]);
+  const resumeUrl = settings.resume ?? FALLBACK_RESUME;
 
   return (
-    <html lang="en" className={`${dmSans.variable} ${tangerine.variable}`}>
+    // Light is the server default; the head script corrects it before first paint.
+    <html
+      lang="en"
+      data-theme="light"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
-        <Navbar resumeUrl={settings.resume ?? FALLBACK_RESUME} />
+        <a
+          href="#main"
+          className="sr-only rounded-full bg-accent px-4 py-2 font-medium text-accent-fg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70]"
+        >
+          Skip to content
+        </a>
+        <Navbar name={settings.name ?? FALLBACK_NAME} resumeUrl={resumeUrl} />
         {children}
+        <CommandPalette
+          email={settings.email ?? FALLBACK_EMAIL}
+          resumeUrl={resumeUrl}
+          projects={projects.map(({ title, slug }) => ({ title, slug }))}
+          socials={settings.socials}
+        />
+        <Toaster />
       </body>
     </html>
   );

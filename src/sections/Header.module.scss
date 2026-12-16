@@ -5,6 +5,11 @@
   background-position: center;
   background-repeat: repeat;
 
+  // The light backdrop image clashes with dark mode. Temporary until Phase B replaces the hero.
+  :global([data-theme="dark"]) & {
+    background: var(--bg);
+  }
+
   // disable the default padding styles
   :global(.app__wrapper) {
     padding: 0;
