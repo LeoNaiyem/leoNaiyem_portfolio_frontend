@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import circle from "@/assets/images/circle.svg";
 import laravel from "@/assets/images/laravel.png";
-import profile from "@/assets/images/profile.png";
+import profile from "@/assets/images/profile.webp";
 import react from "@/assets/images/react.png";
 import tailwind from "@/assets/images/tailwind.png";
 import wave from "@/assets/images/waving_hand.png";
@@ -40,7 +40,14 @@ export default function Header() {
         </div>
 
         <div className={styles.img}>
-          <Image src={profile} alt="Portrait of Naiyem" priority sizes="(max-width: 1200px) 100vw, 40vw" />
+          <Image
+            className={styles.portrait}
+            src={profile}
+            alt="Portrait of Naiyem"
+            priority
+            quality={90}
+            sizes="(max-width: 450px) 85vw, (max-width: 1200px) 420px, (min-width: 2000px) 600px, 30vw"
+          />
           {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG, nothing to optimize */}
           <img src={circle.src} alt="" className={styles.overlayCircle} />
         </div>

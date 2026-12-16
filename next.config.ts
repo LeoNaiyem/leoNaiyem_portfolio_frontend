@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     remotePatterns,
+    // 75 is the default; 90 keeps the hero portrait's hair and shirt texture crisp.
+    qualities: [75, 90],
     dangerouslyAllowLocalIP: usesLocalApi,
   },
 };
