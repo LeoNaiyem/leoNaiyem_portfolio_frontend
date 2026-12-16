@@ -39,7 +39,7 @@ export default function StackScene({ icons, colors, paused, onReady }: StackScen
     <Canvas
       dpr={[1, 1.5]}
       frameloop={paused ? "never" : "demand"}
-      camera={{ position: [0, 0, 7.9], fov: 35 }}
+      camera={{ position: [0, 0, 8.8], fov: 35 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       onCreated={onReady}
       // Vertical swipes still scroll the page on touch screens; horizontal ones spin.
@@ -132,10 +132,10 @@ function Orbit({ icons, colors }: { icons: SceneIcon[]; colors: SceneColors }) {
           <meshBasicMaterial color={accent} wireframe transparent opacity={0.3} toneMapped={false} />
         </mesh>
 
-        {/* Orbit ring */}
+        {/* Orbit ring: writes no depth, so the chips sitting on it paint over the line */}
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[RING_RADIUS, 0.01, 8, 160]} />
-          <meshBasicMaterial color={border} toneMapped={false} />
+          <meshBasicMaterial color={border} toneMapped={false} depthWrite={false} />
         </mesh>
 
         {icons.map((icon, index) => {
