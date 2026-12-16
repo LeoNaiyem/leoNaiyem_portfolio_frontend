@@ -2,15 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import CommandPalette from "@/components/CommandPalette";
+import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Toaster from "@/components/Toaster";
 import { getProjects, getSettings } from "@/lib/api";
 import { FALLBACK_EMAIL, FALLBACK_NAME, FALLBACK_RESUME, SITE_URL } from "@/lib/site";
-import { THEME_SCRIPT } from "@/lib/theme-script";
+import { AUDIENCE_SCRIPT, THEME_SCRIPT } from "@/lib/head-scripts";
 
 import "./globals.css";
-// Legacy section styles; removed once Phase B replaces the old home-page sections.
-import "./globals.scss";
 
 // Every page must be fully static. Also makes a project added after deploy render
 // completely on its first request, so unknown slugs get a real 404 status.
@@ -61,17 +60,20 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [settings, projects] = await Promise.all([getSettings(), getProjects()]);
   const resumeUrl = settings.resume ?? FALLBACK_RESUME;
+  const name = settings.name ?? FALLBACK_NAME;
 
   return (
-    // Light is the server default; the head script corrects it before first paint.
+    // Light theme and the client view are the server defaults; the head scripts
+    // correct them before first paint.
     <html
       lang="en"
       data-theme="light"
+      data-audience="client"
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${AUDIENCE_SCRIPT}` }} />
       </head>
       <body>
         <a
@@ -80,11 +82,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         >
           Skip to content
         </a>
-        <Navbar name={settings.name ?? FALLBACK_NAME} resumeUrl={resumeUrl} />
+        <Navbar name={name} resumeUrl={resumeUrl} />
         {children}
+        <Footer name={name} socials={settings.socials} />
         <CommandPalette
           email={settings.email ?? FALLBACK_EMAIL}
           resumeUrl={resumeUrl}
+          calUrl={settings.cal_url}
           projects={projects.map(({ title, slug }) => ({ title, slug }))}
           socials={settings.socials}
         />

@@ -1,37 +1,107 @@
+import BentoGrid from "@/components/bento/BentoGrid";
+import {
+  ContactTile,
+  ExperienceTile,
+  FeaturedProjectTile,
+  GitHubTile,
+  IntroTile,
+  NowTile,
+  StackTile,
+  StatusTile,
+  TestimonialTile,
+  TimeTile,
+} from "@/components/bento/tiles";
 import JsonLd from "@/components/JsonLd";
-import { getSettings } from "@/lib/api";
-import { FALLBACK_NAME, SITE_URL } from "@/lib/site";
-import About from "@/sections/About";
-import Contact from "@/sections/Contact";
-import Header from "@/sections/Header";
-import Skills from "@/sections/Skills";
-import Testimonial from "@/sections/Testimonial";
-import Work from "@/sections/Work";
+import {
+  getAbouts,
+  getBrands,
+  getExperiences,
+  getProjects,
+  getSettings,
+  getSkills,
+  getTags,
+  getTestimonials,
+} from "@/lib/api";
+import { getContributions } from "@/lib/github";
+import {
+  FALLBACK_EMAIL,
+  FALLBACK_GITHUB,
+  FALLBACK_NAME,
+  FALLBACK_PHONE,
+  FALLBACK_RESUME,
+  FALLBACK_TAGLINE,
+  FALLBACK_TIMEZONE,
+  FALLBACK_TITLE,
+  SITE_URL,
+} from "@/lib/site";
+import { githubProfile } from "@/lib/socials";
+import ContactSection from "@/sections/ContactSection";
+import { AboutSection, BrandsStrip, ExperienceSection, WorkSection } from "@/sections/HomeSections";
 
 export default async function Home() {
-  const settings = await getSettings();
+  const [settings, projects, tags, abouts, skills, experiences, testimonials, brands] = await Promise.all([
+    getSettings(),
+    getProjects(),
+    getTags(),
+    getAbouts(),
+    getSkills(),
+    getExperiences(),
+    getTestimonials(),
+    getBrands(),
+  ]);
+
+  const name = settings.name ?? FALLBACK_NAME;
+  const email = settings.email ?? FALLBACK_EMAIL;
+  const github = githubProfile(settings.socials) ?? FALLBACK_GITHUB;
+  const contributions = await getContributions(github.username);
+  const featured = projects.find((project) => project.is_featured) ?? projects[0];
 
   return (
-    <main id="main">
+    <main id="main" className="pt-20 sm:pt-24">
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "Person",
-          name: settings.name ?? FALLBACK_NAME,
+          name,
           jobTitle: settings.title ?? undefined,
-          description: settings.bio ?? undefined,
-          email: settings.email ? `mailto:${settings.email}` : undefined,
+          description: settings.bio ?? settings.tagline ?? undefined,
+          email: `mailto:${email}`,
           image: settings.avatar ?? undefined,
           url: SITE_URL,
           sameAs: settings.socials.map((social) => social.url),
         }}
       />
-      <Header />
-      <About />
-      <Work />
-      <Skills />
-      <Testimonial />
-      <Contact />
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <BentoGrid label="Overview">
+          <IntroTile
+            name={name}
+            title={settings.title ?? FALLBACK_TITLE}
+            tagline={settings.tagline ?? FALLBACK_TAGLINE}
+            resumeUrl={settings.resume ?? FALLBACK_RESUME}
+            bookingUrl={settings.cal_url ?? "/#contact"}
+            githubUrl={github.url}
+          />
+          <StatusTile status={settings.availability.status} message={settings.availability.message} />
+          <TimeTile timeZone={settings.timezone || FALLBACK_TIMEZONE} />
+          <StackTile skills={skills} />
+          {featured && <FeaturedProjectTile project={featured} />}
+          <TestimonialTile testimonials={testimonials} />
+          <NowTile
+            text={settings.now.text ?? "Redesigning this portfolio as a live dashboard."}
+            updatedAt={settings.now.updated_at}
+          />
+          <ContactTile email={email} />
+          <GitHubTile username={github.username} url={github.url} contributions={contributions} />
+          <ExperienceTile experiences={experiences} />
+        </BentoGrid>
+      </div>
+
+      <WorkSection projects={projects} tags={tags} />
+      <AboutSection abouts={abouts} />
+      <BrandsStrip brands={brands} />
+      <ExperienceSection skills={skills} experiences={experiences} />
+      <ContactSection email={email} phone={settings.phone ?? FALLBACK_PHONE} calUrl={settings.cal_url} />
     </main>
   );
 }

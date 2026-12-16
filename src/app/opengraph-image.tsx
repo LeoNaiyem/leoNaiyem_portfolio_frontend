@@ -20,20 +20,20 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background: "#edf2f8",
+          background: "#f8f9fc",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", width: 120, height: 12, borderRadius: 6, background: "#ec3600" }} />
-        <div style={{ display: "flex", marginTop: 40, fontSize: 96, fontWeight: 800, color: "#030303" }}>
+        <div style={{ display: "flex", width: 120, height: 12, borderRadius: 6, background: "#5b5bf0" }} />
+        <div style={{ display: "flex", marginTop: 40, fontSize: 96, fontWeight: 800, color: "#0f1222" }}>
           {settings.name ?? FALLBACK_NAME}
         </div>
         {settings.title && (
-          <div style={{ display: "flex", marginTop: 16, fontSize: 44, color: "#ec3600", textTransform: "uppercase" }}>
+          <div style={{ display: "flex", marginTop: 16, fontSize: 44, color: "#5b5bf0" }}>
             {settings.title}
           </div>
         )}
-        <div style={{ display: "flex", marginTop: "auto", fontSize: 28, color: "#6b7688" }}>
+        <div style={{ display: "flex", marginTop: "auto", fontSize: 28, color: "#5a6072" }}>
           {new URL(SITE_URL).host}
         </div>
       </div>

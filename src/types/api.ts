@@ -14,11 +14,29 @@ export interface Social {
   url: string;
 }
 
+export type AvailabilityStatus = "available" | "limited" | "unavailable";
+
 export interface Settings {
   name: string | null;
   title: string | null;
+  /** The hero one-liner. */
+  tagline: string | null;
   bio: string | null;
   email: string | null;
+  phone: string | null;
+  /** IANA time zone, e.g. "Asia/Dhaka". */
+  timezone: string;
+  availability: {
+    status: AvailabilityStatus;
+    message: string | null;
+  };
+  now: {
+    text: string | null;
+    /** ISO 8601; set by the API whenever the text changes. */
+    updated_at: string | null;
+  };
+  /** Booking link for "Book a call", e.g. a Cal.com event. */
+  cal_url: string | null;
   avatar: string | null;
   resume: string | null;
   socials: Social[];
@@ -101,6 +119,8 @@ export const CACHE_TAGS = [
   "experiences",
   "testimonials",
   "brands",
+  /** Not a Laravel table: the GitHub contribution graph, refreshed daily. */
+  "github",
 ] as const;
 
 export type CacheTag = (typeof CACHE_TAGS)[number];

@@ -15,18 +15,19 @@ export const SOCIAL_ICONS: Record<SocialPlatform, { icon: IconType; label: strin
   website: { icon: BsGlobe, label: "Website" },
 };
 
-export default function SocialMedia({ socials }: { socials: Social[] }) {
-  return (
-    <div className="app__social">
-      {socials.map(({ platform, url }) => {
-        const { icon: Icon, label } = SOCIAL_ICONS[platform] ?? SOCIAL_ICONS.website;
+export function socialIcon(platform: SocialPlatform) {
+  return SOCIAL_ICONS[platform] ?? SOCIAL_ICONS.website;
+}
 
-        return (
-          <a key={url} href={url} target="_blank" rel="noopener noreferrer me" aria-label={label}>
-            <Icon />
-          </a>
-        );
-      })}
-    </div>
-  );
+/** The GitHub social link and its username, e.g. "leonaiyem". */
+export function githubProfile(socials: Social[]) {
+  const social = socials.find((item) => item.platform === "github");
+  if (!social) return null;
+
+  try {
+    const username = new URL(social.url).pathname.split("/").filter(Boolean)[0];
+    return username ? { url: social.url, username } : null;
+  } catch {
+    return null;
+  }
 }

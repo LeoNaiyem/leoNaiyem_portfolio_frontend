@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import {
-  HiOutlineAnnotation,
   HiOutlineBriefcase,
+  HiOutlineCalendar,
   HiOutlineChatAlt2,
   HiOutlineCheck,
   HiOutlineClipboardCopy,
@@ -19,9 +19,11 @@ import {
   HiOutlineSparkles,
   HiOutlineSun,
   HiOutlineUser,
+  HiOutlineUserGroup,
 } from "react-icons/hi";
 
-import { SOCIAL_ICONS } from "@/components/SocialMedia";
+import { SOCIAL_ICONS } from "@/lib/socials";
+import { setAudience, type Audience } from "@/lib/audience";
 import { NAV_LINKS } from "@/lib/site";
 import { setTheme, useTheme, type ThemePreference } from "@/lib/theme";
 import { copyToClipboard } from "@/lib/toast";
@@ -49,17 +51,22 @@ interface Command {
 interface CommandPaletteProps {
   email: string;
   resumeUrl: string;
+  calUrl: string | null;
   projects: { title: string; slug: string }[];
   socials: Social[];
 }
 
 const NAV_ICONS: Record<string, IconType> = {
   Work: HiOutlineBriefcase,
-  About: HiOutlineUser,
-  Skills: HiOutlineSparkles,
-  Testimonials: HiOutlineAnnotation,
+  About: HiOutlineSparkles,
+  Experience: HiOutlineUser,
   Contact: HiOutlineChatAlt2,
 };
+
+const AUDIENCES: { value: Audience; label: string }[] = [
+  { value: "client", label: "View home as a client" },
+  { value: "recruiter", label: "View home as a recruiter" },
+];
 
 const THEMES: { value: ThemePreference; label: string; icon: IconType }[] = [
   { value: "light", label: "Light theme", icon: HiOutlineSun },
@@ -67,7 +74,7 @@ const THEMES: { value: ThemePreference; label: string; icon: IconType }[] = [
   { value: "system", label: "System theme", icon: HiOutlineDesktopComputer },
 ];
 
-export default function CommandPalette({ email, resumeUrl, projects, socials }: CommandPaletteProps) {
+export default function CommandPalette({ email, resumeUrl, calUrl, projects, socials }: CommandPaletteProps) {
   const router = useRouter();
   const { preference } = useTheme();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -147,6 +154,18 @@ export default function CommandPalette({ email, resumeUrl, projects, socials }: 
           window.location.href = `mailto:${email}`;
         },
       },
+      ...(calUrl
+        ? [
+            {
+              id: "book-call",
+              group: "Actions",
+              label: "Book a call",
+              keywords: "meeting calendar cal.com hire schedule",
+              icon: HiOutlineCalendar,
+              run: () => void window.open(calUrl, "_blank", "noopener,noreferrer"),
+            },
+          ]
+        : []),
       {
         id: "resume",
         group: "Actions",
@@ -155,6 +174,17 @@ export default function CommandPalette({ email, resumeUrl, projects, socials }: 
         icon: HiOutlineDownload,
         run: () => downloadFile(resumeUrl),
       },
+      ...AUDIENCES.map((audience) => ({
+        id: `audience-${audience.value}`,
+        group: "Actions",
+        label: audience.label,
+        keywords: "view audience home order switch",
+        icon: HiOutlineUserGroup,
+        run: () => {
+          setAudience(audience.value);
+          router.push("/");
+        },
+      })),
       ...THEMES.map((theme) => ({
         id: `theme-${theme.value}`,
         group: "Theme",
@@ -176,7 +206,7 @@ export default function CommandPalette({ email, resumeUrl, projects, socials }: 
         };
       }),
     ];
-  }, [router, projects, email, resumeUrl, preference, socials]);
+  }, [router, projects, email, resumeUrl, calUrl, preference, socials]);
 
   const results = useMemo(() => filterCommands(commands, query), [commands, query]);
   const activeIndex = Math.min(active, Math.max(results.length - 1, 0));

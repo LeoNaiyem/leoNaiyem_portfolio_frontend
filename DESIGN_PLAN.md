@@ -183,6 +183,19 @@ About 3–4 weeks of focused work.
 - Nav links still point at home-page anchors (`NAV_LINKS` in `src/lib/site.ts`). Switch them to real routes as the pages ship.
 - Checked: `tsc`, ESLint, `next build` (all pages still static), and a Playwright smoke run in both themes (theme without flash, palette keyboard use, toast + clipboard, skip link, mobile menu, no console errors).
 
+**Phase B ✅ done** (branch `redesign` in both repos, 2026-12-16)
+
+- **API** (`leoNaiyem_portfolio_api`, branch `redesign`): new settings columns `tagline`, `phone`, `timezone` (default `Asia/Dhaka`), `availability_status` (`available` / `limited` / `unavailable`), `availability_message`, `now_text`, `now_updated_at` (set automatically when the Now text changes), `cal_url`. A "Live tiles" section in the Filament settings page. `/api/v1/settings` returns them as `tagline`, `phone`, `timezone`, `availability{status,message}`, `now{text,updated_at}`, `cal_url`. Three new tests; the suite passes (37 tests).
+- **Bento home** (`src/app/page.tsx`, `src/components/bento/`): 10 tiles. Intro, status, Dhaka time, stack, featured project, testimonials, Now, contact, GitHub, latest role. "Latest note" waits for the blog (Phase E), so a "Latest role" tile stands in.
+- **Client / Recruiter switch:** `<html data-audience>`, set before first paint by a head script (`src/lib/head-scripts.ts`). Supports `?for=recruiter` links. CSS reorders tiles (`order` from per-tile variables, `grid-auto-flow: dense`) and swaps the intro buttons (`client:` / `recruiter:` Tailwind variants). Nothing re-renders on switch. Also in the command palette.
+- **Live tiles:** the clock is painted by an inline script before hydration, then ticks. The GitHub graph comes from GitHub's GraphQL API with `GITHUB_TOKEN` (no scopes needed), cached a day under tag `github`. Without a token it shows a profile link.
+- **Stack tile** is the static orbit; Phase D upgrades it to 3D and keeps this as the fallback.
+- **Motion:** CSS scroll-driven reveals (`.reveal`, off for reduced motion), a cursor spotlight on tile borders, count-up on the GitHub total, and an instant project filter with a 200ms `motion` layout animation.
+- **Sections below the grid**, all Tailwind: Work (filter), What I do, Worked with, Experience timeline (descriptions now visible, no tooltips), Contact (visible form labels). They move to their own pages in Phases C and E.
+- **Legacy removed:** `globals.scss`, every SCSS module, the old sections, `sass`, `react-tooltip`, unused images. The project page uses Tailwind (Phase C builds the case-study layout). The OG image uses the indigo palette.
+- Checked: `tsc`, ESLint, `next build` (static), and a Playwright run (29 checks) covering both audiences and both themes, phone tile order, no overflow, reduced motion, the clock before hydration, carousel, filter, copy-to-toast, and no console errors.
+- **Still open:** set `GITHUB_TOKEN` in Vercel for the graph. Fill in the new settings in the admin panel. Mark a featured project. Rename tags (`REACT JS` → `React`) and delete the `ALL` tag; the site already hides it.
+
 ## Content needed from you
 
 - [ ] A one-line pitch and a short bio

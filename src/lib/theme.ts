@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { DARK_QUERY, THEME_STORAGE_KEY as STORAGE_KEY } from "./theme-script";
+import { DARK_QUERY, THEME_STORAGE_KEY as STORAGE_KEY } from "./head-scripts";
 
 /** What the visitor picked. "system" follows the OS setting. */
 export type ThemePreference = "light" | "dark" | "system";
