@@ -24,6 +24,7 @@ import type { AvailabilityStatus, ExperienceGroup, Project, Skill, Testimonial }
 
 import AudienceSwitch from "./AudienceSwitch";
 import LocalClock from "./LocalClock";
+import StackOrbit from "./StackOrbit";
 import TestimonialCarousel from "./TestimonialCarousel";
 import Tile, { TileLabel, type TileOrder } from "./Tile";
 
@@ -158,8 +159,8 @@ export function TimeTile({ timeZone }: { timeZone: string }) {
 /* ------------------------------------------------------------------ Stack */
 
 /**
- * Static stack orbit. Phase D turns this into a lazy-loaded 3D scene; this version stays
- * as its fallback (phones, no WebGL, reduced motion).
+ * Stack orbit. The static version renders first and stays for anyone who doesn't get
+ * the lazy-loaded 3D scene (see StackOrbit: no WebGL, low memory, reduced motion).
  */
 export function StackTile({ skills }: { skills: Skill[] }) {
   const orbit = skills.filter((skill) => skill.icon).slice(0, 8);
@@ -178,7 +179,9 @@ export function StackTile({ skills }: { skills: Skill[] }) {
         </ul>
       </div>
 
-      <div aria-hidden className="relative mx-auto mt-6 aspect-square w-44 shrink-0 self-center sm:mt-0 sm:w-40">
+      <div className="relative mx-auto mt-6 mb-4 aspect-square w-48 shrink-0 self-center sm:my-0 sm:w-44">
+        <StackOrbit icons={orbit.map((skill) => ({ id: skill.id, icon: skill.icon! }))}>
+        <div className="relative size-full">
         <div className="absolute inset-[10%] rounded-full border border-dashed border-border" />
         <div className="absolute inset-[36%] rounded-full bg-gradient-to-br from-accent to-violet-500 opacity-90 shadow-[0_0_40px_var(--accent)]" />
         <div className="absolute inset-[38%] rounded-full bg-surface/30 backdrop-blur-sm" />
@@ -194,6 +197,8 @@ export function StackTile({ skills }: { skills: Skill[] }) {
             </span>
           );
         })}
+        </div>
+        </StackOrbit>
       </div>
     </Tile>
   );
