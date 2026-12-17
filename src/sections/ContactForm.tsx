@@ -4,6 +4,8 @@ import Script from "next/script";
 import { useState } from "react";
 import { HiArrowRight, HiOutlineCheckCircle } from "react-icons/hi";
 
+import { useAudience } from "@/lib/audience";
+
 declare global {
   interface Window {
     turnstile?: { reset: (widget?: string) => void };
@@ -14,6 +16,25 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").rep
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 type Status = "idle" | "sending" | "sent";
+type Kind = "project" | "job";
+
+export const PROJECT_TYPES = ["New web app", "Website or frontend", "Fix or improve an existing app", "Something else"] as const;
+export const BUDGETS = ["Under $1,000", "$1,000 – $3,000", "$3,000 – $8,000", "$8,000+", "Not sure yet"] as const;
+export const TIMELINES = ["As soon as possible", "Within a month", "1 – 3 months", "Flexible"] as const;
+
+/** The optional brief fields, in the order they're sent and appended to the message. */
+const DETAIL_FIELDS: Record<Kind, { name: string; label: string }[]> = {
+  project: [
+    { name: "project_type", label: "Project type" },
+    { name: "budget", label: "Budget" },
+    { name: "timeline", label: "Timeline" },
+  ],
+  job: [
+    { name: "company", label: "Company" },
+    { name: "role", label: "Role" },
+    { name: "job_url", label: "Job link" },
+  ],
+};
 
 const field =
   "mt-1.5 w-full rounded-xl border border-border bg-bg px-4 py-3 text-fg transition-colors duration-150 placeholder:text-muted/70 focus:border-accent focus:outline-none";
@@ -25,6 +46,10 @@ const field =
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  // Follows the visitor's home-page view (recruiters get the job fields) until they pick.
+  const audience = useAudience();
+  const [chosen, setKind] = useState<Kind | null>(null);
+  const kind: Kind = chosen ?? (audience === "recruiter" ? "job" : "project");
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -39,6 +64,16 @@ export default function ContactForm() {
       return;
     }
 
+    // The brief fields go as their own keys, and are also appended to the message so they
+    // arrive even before the API stores them (unknown keys are ignored by its validation).
+    const details = Object.fromEntries(
+      DETAIL_FIELDS[kind].map(({ name }) => [name, String(form.get(name) ?? "").trim()]).filter(([, value]) => value),
+    );
+    const summary = DETAIL_FIELDS[kind]
+      .filter(({ name }) => details[name])
+      .map(({ name, label }) => `${label}: ${details[name]}`)
+      .join("\n");
+
     setError(null);
     setStatus("sending");
 
@@ -49,7 +84,9 @@ export default function ContactForm() {
         body: JSON.stringify({
           name,
           email,
-          message,
+          message: summary ? `${message}\n\n---\n${summary}` : message,
+          kind,
+          ...details,
           website: form.get("website") || undefined,
           turnstile_token: form.get("cf-turnstile-response") || undefined,
         }),
@@ -81,6 +118,33 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6 sm:p-8">
+      <fieldset>
+        <legend className="text-sm font-medium">What&apos;s this about?</legend>
+        <div className="mt-1.5 inline-flex rounded-full border border-border bg-bg p-1">
+          {(
+            [
+              { value: "project", label: "A project" },
+              { value: "job", label: "A job or role" },
+            ] as const
+          ).map((option) => (
+            <label
+              key={option.value}
+              className="cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium text-muted transition-colors has-checked:bg-surface has-checked:text-fg has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent"
+            >
+              <input
+                type="radio"
+                name="kind"
+                value={option.value}
+                checked={kind === option.value}
+                onChange={() => setKind(option.value)}
+                className="sr-only"
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium">
           Name
@@ -91,12 +155,35 @@ export default function ContactForm() {
           <input className={field} type="email" name="email" autoComplete="email" maxLength={255} required />
         </label>
       </div>
+      {kind === "project" ? (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <SelectField name="project_type" label="Project type" options={PROJECT_TYPES} />
+          <SelectField name="budget" label="Budget" options={BUDGETS} />
+          <SelectField name="timeline" label="Timeline" options={TIMELINES} />
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="text-sm font-medium">
+            Company <span className="font-normal text-muted">(optional)</span>
+            <input className={field} type="text" name="company" autoComplete="organization" maxLength={150} />
+          </label>
+          <label className="text-sm font-medium">
+            Role <span className="font-normal text-muted">(optional)</span>
+            <input className={field} type="text" name="role" autoComplete="organization-title" maxLength={150} />
+          </label>
+          <label className="text-sm font-medium sm:col-span-2">
+            Job link <span className="font-normal text-muted">(optional)</span>
+            <input className={field} type="url" name="job_url" inputMode="url" placeholder="https://" maxLength={500} />
+          </label>
+        </div>
+      )}
+
       <label className="text-sm font-medium">
         Message
         <textarea
           className={`${field} min-h-36 resize-y`}
           name="message"
-          placeholder="A few lines about your project or role"
+          placeholder={kind === "project" ? "What are you building, and who is it for?" : "A few lines about the team and the role"}
           maxLength={5000}
           required
         />
@@ -149,4 +236,18 @@ async function errorMessage(res: Response): Promise<string> {
   }
 
   return "Something went wrong. Please try again.";
+}
+
+function SelectField({ name, label, options }: { name: string; label: string; options: readonly string[] }) {
+  return (
+    <label className="text-sm font-medium">
+      {label} <span className="font-normal text-muted">(optional)</span>
+      <select className={field} name={name} defaultValue="">
+        <option value="">Choose…</option>
+        {options.map((option) => (
+          <option key={option}>{option}</option>
+        ))}
+      </select>
+    </label>
+  );
 }
