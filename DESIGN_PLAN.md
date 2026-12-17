@@ -254,6 +254,19 @@ The API's `redesign` branch wasn't on GitHub, so the frontend was built first ag
 
 - **Still open (E):** build the API side above. Write the services and prices, the Uses list, and the first posts. The navbar has no "Lab" link yet; add one once there are a few entries.
 
+**Phase F ✅ done** (frontend branch `redesign`, 2026-12-17)
+
+- **Test setup:** `tests/mock-api.mjs` is a dependency-free stand-in for the Laravel API with sample settings, projects (one with a full case study), skills (an SVG and a PNG icon), posts, services, FAQ, uses and lab items. `MOCK_EMPTY=1` turns the Phase E endpoints off. `playwright.config.ts` starts it plus a production build, on desktop (1280×900) and phone (Pixel 7), with reduced motion so reveals, the 3D orbit and the carousel hold still.
+- **Accessibility:** axe (WCAG 2.1 A/AA plus best practices) on all 11 pages × both themes × desktop and phone: no violations. The one issue found, the search button's label not matching its visible text, is fixed: its name now comes from the visible "Search" (screen-reader-only on phones), and the shortcut is in `aria-keyshortcuts`. Keyboard tests cover the skip link and visible focus outlines.
+- **Screenshots:** full-page screenshots of every page in both themes on desktop and phone (44, about 11 MB, CSS-pixel scale). The local clock is masked. Recorded on Linux; see the README for re-recording.
+- **Smoke tests:** one h1, no horizontal scroll and no console errors on every page; 404 status; RSS items; post highlighting and social image; FAQ and the Cal.com link; Ctrl+K navigation; the Latest note tile; the SVG icon route and its refusal of other hosts; analytics events.
+- **Lighthouse budget** (`lighthouserc.json`, mobile, median of 3 runs on 8 pages): performance, best practices and SEO at least 90, accessibility at least 95; LCP over 2.5s is a warning. Measured here: performance 93–99 (home is lowest at 93–94), best practices and SEO 100, accessibility 96–100. The 96s come from below-the-fold elements caught mid fade-in by the scroll reveal, which axe with reduced motion doesn't flag.
+- **Speed fix:** the About portrait is capped at 20rem on phones (it was the slowest paint at full width): About went from 89–96 to 96–99.
+- **Analytics:** `@vercel/analytics` (`src/components/Analytics.tsx`). Page views, plus click events from any element with `data-track`: "Hire me" (intro "Book a call", contact and services booking, services email) and "Resume" (navbar, recruiter intro), each with where it was clicked and the client/recruiter view. Loads only on Vercel builds (`VERCEL=1`, or `ANALYTICS=1` to force it), since the script 404s elsewhere and cost a best-practices point.
+- **Now tile:** the Now text is Markdown (rendered on `/now`), so the home tile shows its first paragraph as plain text (`markdownPreview`) with a "More" link, instead of raw `*` and `-`.
+- **CI** (`ci/github-actions.yml`, to be moved to `.github/workflows/ci.yml`): lint and types, Playwright, and Lighthouse on pushes to `main`/`redesign` and on pull requests. Run it by hand with "update snapshots" to re-record screenshots on GitHub's machines. New scripts: `typecheck`, `test:e2e`, `test:e2e:update`, `mock-api`.
+- **Still open (F):** move `ci/github-actions.yml` to `.github/workflows/ci.yml` from your machine (the session's GitHub token can't write workflow files), then turn on Web Analytics in the Vercel project. Custom click events need the Pro plan; on Hobby only page views are counted. If the first CI run's screenshots differ slightly from these Linux ones (font rendering), re-record them from CI as above.
+
 ## Content needed from you
 
 - [ ] A one-line pitch and a short bio
