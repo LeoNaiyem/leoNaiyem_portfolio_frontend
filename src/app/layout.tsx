@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
+import Analytics from "@/components/Analytics";
 import CommandPalette from "@/components/CommandPalette";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           socials={settings.socials}
         />
         <Toaster />
+        <Analytics enabled={process.env.VERCEL === "1" || process.env.ANALYTICS === "1"} />
       </body>
     </html>
   );

@@ -105,6 +105,8 @@ export default async function ServicesPage() {
                 href={settings.cal_url}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-track="Hire me"
+                data-track-from="services"
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-fg transition-[filter] hover:brightness-110"
               >
                 <HiOutlineCalendar aria-hidden className="size-5" /> Book a 20-minute call
@@ -112,6 +114,8 @@ export default async function ServicesPage() {
             )}
             <a
               href={`mailto:${email}`}
+              data-track="Hire me"
+              data-track-from="services-email"
               className={
                 settings.cal_url
                   ? "inline-flex h-11 items-center gap-2 rounded-full border border-border px-5 font-medium transition-colors hover:border-accent/60 hover:text-accent"

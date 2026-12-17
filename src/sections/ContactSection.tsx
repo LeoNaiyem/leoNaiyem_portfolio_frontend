@@ -29,7 +29,7 @@ export default function ContactSection({ email, phone, calUrl }: { email: string
             {phone}
           </a>
           {calUrl && (
-            <a href={calUrl} target="_blank" rel="noopener noreferrer" className={link}>
+            <a href={calUrl} target="_blank" rel="noopener noreferrer" data-track="Hire me" data-track-from="contact" className={link}>
               <HiOutlineCalendar aria-hidden className="size-5 text-accent" />
               Book a 20-minute call
             </a>
