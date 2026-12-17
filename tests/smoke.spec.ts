@@ -23,7 +23,7 @@ test("blog: RSS feed lists the posts", async ({ request }) => {
   const response = await request.get("/rss.xml");
   expect(response.headers()["content-type"]).toContain("application/rss+xml");
   const xml = await response.text();
-  expect(xml.match(/<item>/g)).toHaveLength(2);
+  expect(xml.match(/<item>/g)).toHaveLength(3);
   expect(xml).toContain("<link>http://localhost:3100/blog/caching-laravel</link>");
 });
 
@@ -88,4 +88,97 @@ test("analytics: booking and resume clicks send events", async ({ page, isMobile
     ["Hire me", "services"],
     ["Resume", "navbar"],
   ]);
+});
+
+test("search finds blog posts and lab experiments", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard shortcut");
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("filament tips");
+  await expect(page.getByRole("option", { name: "Filament tips" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/blog\/filament-tips$/);
+
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("embedded demo");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/lab#lab-1$/);
+});
+
+test("resume: built from the API data, with print styles", async ({ page }) => {
+  await page.goto("/resume", { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { level: 1, name: "Naiyem" })).toBeVisible();
+  for (const section of ["Summary", "Experience", "Selected projects", "Skills", "Other projects"]) {
+    await expect(page.getByRole("heading", { level: 2, name: section })).toBeVisible();
+  }
+  await expect(page.getByText("Web developer")).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("header").first()).toBeHidden(); // the site navbar
+  await expect(page.getByRole("button", { name: /Print/ })).toBeHidden();
+  // The page background is on <html>; print forces the light palette even in dark mode.
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        background: getComputedStyle(document.documentElement).backgroundColor,
+        text: getComputedStyle(document.querySelector("h1")!).color,
+      })),
+    )
+    .toEqual({ background: "rgb(255, 255, 255)", text: "rgb(15, 18, 34)" });
+});
+
+test("resume buttons open the resume page", async ({ page, isMobile }) => {
+  test.skip(isMobile, "navbar button is desktop-only; the phone menu has its own");
+  await page.goto("/?for=recruiter");
+  await page.getByRole("link", { name: "View resume" }).click();
+  await expect(page).toHaveURL(/\/resume$/);
+});
+
+test("contact form: job fields for recruiters, brief sent and appended to the message", async ({ page }) => {
+  let sent: Record<string, string> = {};
+  await page.route("**/api/v1/contact", async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ status: 201, json: { message: "ok" } });
+  });
+
+  await page.goto("/?for=recruiter#contact");
+  const form = page.locator("form").filter({ hasText: "What's this about?" });
+  await expect(form.getByLabel("A job or role")).toBeChecked();
+  await form.getByLabel("Name").fill("Recruiter");
+  await form.getByLabel("Email").fill("r@example.com");
+  await form.getByLabel(/Company/).fill("Acme");
+  await form.getByLabel(/Role/).fill("Senior Laravel developer");
+  await form.getByLabel("Message").fill("We'd like to talk.");
+  await form.getByRole("button", { name: /Send message/ }).click();
+  await expect(page.getByText("Thanks for getting in touch!")).toBeVisible();
+
+  expect(sent).toMatchObject({ kind: "job", company: "Acme", role: "Senior Laravel developer" });
+  expect(sent.message).toBe("We'd like to talk.\n\n---\nCompany: Acme\nRole: Senior Laravel developer");
+
+  // Clients get the project brief instead.
+  await page.goto("/?for=client#contact");
+  const clientForm = page.locator("form").filter({ hasText: "What's this about?" });
+  await expect(clientForm.getByLabel("A project")).toBeChecked();
+  await expect(clientForm.getByLabel(/Budget/)).toBeVisible();
+});
+
+test("case study: client quote and similar projects", async ({ page }) => {
+  await page.goto("/projects/clinic-erp");
+  await expect(page.getByRole("heading", { name: /What the client said/ })).toBeVisible();
+  await expect(page.getByText("Delivered on time and the app just works.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Similar projects" })).toBeVisible();
+  await expect(page.locator("section", { hasText: "Similar projects" }).getByRole("article")).toHaveCount(3);
+});
+
+test("services: client quotes, project-linked first", async ({ page }) => {
+  await page.goto("/services");
+  const quotes = page.locator("section", { hasText: "What clients say" }).locator("figure");
+  await expect(quotes).toHaveCount(2);
+  await expect(quotes.first()).toContainText("Acme Clinic");
+});
+
+test("post: more notes, tag matches first", async ({ page }) => {
+  await page.goto("/blog/caching-laravel");
+  const more = page.locator("section", { hasText: "More notes" }).getByRole("heading", { level: 3 });
+  await expect(more).toHaveText(["Filament tips", "Hello world"]);
 });

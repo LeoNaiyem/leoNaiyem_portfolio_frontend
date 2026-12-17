@@ -12,6 +12,7 @@ export const PAGES = [
   { name: "blog", path: "/blog" },
   { name: "post", path: "/blog/caching-laravel" },
   { name: "lab", path: "/lab" },
+  { name: "resume", path: "/resume" },
   { name: "not-found", path: "/does-not-exist" },
 ] as const;
 

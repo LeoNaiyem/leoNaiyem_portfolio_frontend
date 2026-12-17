@@ -104,7 +104,8 @@ const body =
   "Intro paragraph with `inline code`.\n\n## Setup\n\n```php\n<?php\n// a comment\nfunction hello(string $name): string {\n    return \"Hello, {$name}\";\n}\n```\n\nThe end.";
 const posts = [
   { id: 2, title: "Caching Laravel APIs for Next.js", slug: "caching-laravel", excerpt: "Cache tags and on-demand revalidation.", reading_minutes: 6, cover: null, tags: [tag(1, "Laravel")], published_at: "2026-12-12T10:00:00Z", updated_at: "2026-12-14T10:00:00Z" },
-  { id: 1, title: "Hello world", slug: "hello-world", excerpt: "The first note.", reading_minutes: 1, cover: null, tags: [], published_at: "2026-11-01T10:00:00Z", updated_at: null },
+  { id: 3, title: "Hello world", slug: "hello-world", excerpt: "The first note.", reading_minutes: 1, cover: null, tags: [], published_at: "2026-11-01T10:00:00Z", updated_at: null },
+  { id: 1, title: "Filament tips", slug: "filament-tips", excerpt: "Small things that make admin panels nicer.", reading_minutes: 4, cover: null, tags: [tag(1, "Laravel")], published_at: "2026-10-01T10:00:00Z", updated_at: null },
 ];
 
 const routes = {
@@ -121,7 +122,10 @@ const routes = {
     { id: 2, name: "Laravel", icon: img("laravel.png"), bg_color: null },
   ],
   "/experiences": [{ year: "2025", items: [{ id: 1, role: "Web developer", company: "Acme", description: "Built internal tools." }] }],
-  "/testimonials": [{ id: 1, name: "A. Client", company: "Acme", feedback: "Delivered on time and the app just works.", image: null }],
+  "/testimonials": [
+    { id: 1, name: "A. Client", company: "Acme Clinic", feedback: "Delivered on time and the app just works.", image: null, project_id: 1 },
+    { id: 2, name: "B. Manager", company: "Beta Ltd", feedback: "Clear communication from the first call to launch.", image: null, project_id: null },
+  ],
   "/brands": [],
 };
 if (!EMPTY) {
