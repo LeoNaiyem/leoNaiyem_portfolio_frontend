@@ -220,6 +220,40 @@ About 3–4 weeks of focused work.
 - Checked: `tsc`, ESLint, and a Playwright run against a mock API with one SVG and one PNG icon: both chips render in the 3D orbit, "Drag to spin" appears, and the icon route refuses other hosts and non-SVG files.
 - **Still open (D):** none in the frontend. The API's `redesign` branch (Phases B and C) still has to be pushed to GitHub from the machine that has it.
 
+**Phase E 🟡 frontend done, API to do** (frontend branch `redesign`, 2026-12-17)
+
+The API's `redesign` branch wasn't on GitHub, so the frontend was built first against the contract below. Until the API serves an endpoint it answers 404, and the site treats that as "no entries yet" (`getOptional` in `src/lib/api.ts`): the build passes and each page shows an empty state.
+
+- **New pages**, all static:
+  - `/services`: offers ("what you get" bullets, optional "Starting from" price), the 4-step process (`PROCESS_STEPS` in `src/lib/site.ts`), FAQ as `<details>`, and a "Book a 20-minute call" button when the Cal.com link is set (otherwise "Email me"). Until services exist in the admin panel it shows the plan's three offers (`FALLBACK_SERVICES`), without prices.
+  - `/about`: bio (paragraphs from the settings bio), photo (settings avatar, else `profile.webp`), experience and skills, "What I do", brands. It reuses the home sections, which now take an `eyebrow` prop.
+  - `/uses`: items grouped by category, in admin order.
+  - `/now`: the existing settings "Now" text, rendered as Markdown, with its updated date.
+  - `/blog` and `/blog/[slug]`: dated list with reading time. Posts render Markdown with server-side code highlighting (`rehype-highlight`; colours in `globals.css`, both themes, no client JS). Each post has its own social image (`opengraph-image.tsx`), JSON-LD `BlogPosting`, an "Updated" date, and returns a real 404 for unknown slugs.
+  - `/rss.xml`: RSS 2.0 with title, link, date, excerpt and tags. Linked from `<head>` (`alternates.types`), the blog page and the footer.
+  - `/lab`: cards with an optional sandboxed, lazy iframe demo, or an image and link.
+- **Home:** a "Latest note" tile replaces "Latest role" once a post exists.
+- **Navigation:** navbar is now Work, Services, About, Blog, Contact. Lab, Uses and Now are in the command palette and the new footer links. The sitemap lists every page and post.
+- **Checked:** `tsc`, ESLint, and `next build` twice against a mock API: once with the Phase E endpoints missing (every page renders its empty state or fallback) and once with sample data. Then a Playwright run (56 checks): every new page in both themes on desktop and phone (one h1, no overflow, no console errors), API offers replace the fallback, price, Cal.com button, FAQ Markdown, Uses grouping, post order and reading time, `ALL` tag hidden, highlighting and colours, the Markdown h1 shifted to h2, the per-post og:image, JSON-LD, the sandboxed Lab iframe, the "Latest note" tile, the palette reaching `/uses`, and a 404 for an unknown post.
+- **Content caches:** these responses are cached like the others (`cacheLife("max")`). When the API ships an endpoint, a deploy or the revalidate call below refreshes it.
+
+**API contract for Phase E** (to build on the API's `redesign` branch). All responses are `{ "data": … }`, published entries only, in sort order unless noted. The exact shapes are in `src/types/api.ts`.
+
+| Endpoint | Table | Fields |
+|---|---|---|
+| `GET /api/v1/services` | `services` | `id`, `title`, `summary`, `features` (string array), `price` (display text such as "From $800", or null) |
+| `GET /api/v1/faqs` | `faqs` | `id`, `question`, `answer` (Markdown) |
+| `GET /api/v1/uses` | `uses_items` | `id`, `category`, `name`, `description`, `url` |
+| `GET /api/v1/posts` | `posts` | newest first: `id`, `title`, `slug`, `excerpt`, `reading_minutes` (from the body, ~220 wpm, at least 1), `cover`, `tags`, `published_at`, `updated_at` (no `body`) |
+| `GET /api/v1/posts/{slug}` | `posts` | the same plus `body` (Markdown); 404 if missing or unpublished |
+| `GET /api/v1/lab` | `lab_items` | newest first: `id`, `title`, `description`, `demo_url`, `embed` (bool), `code_url`, `image`, `tags`, `published_at` |
+
+- Each table gets a Filament resource with sort order and a published toggle (posts: a `published_at` date, so posts can be scheduled).
+- Saving any of them must call the frontend's `/api/revalidate` with the table name as the tag (`services`, `faqs`, `uses_items`, `posts`, `lab_items`), the same way projects do now.
+- Posts and lab items reuse the existing `tags` table.
+
+- **Still open (E):** build the API side above. Write the services and prices, the Uses list, and the first posts. The navbar has no "Lab" link yet; add one once there are a few entries.
+
 ## Content needed from you
 
 - [ ] A one-line pitch and a short bio
