@@ -267,6 +267,22 @@ The API's `redesign` branch wasn't on GitHub, so the frontend was built first ag
 - **CI** (`ci/github-actions.yml`, to be moved to `.github/workflows/ci.yml`): lint and types, Playwright, and Lighthouse on pushes to `main`/`redesign` and on pull requests. Run it by hand with "update snapshots" to re-record screenshots on GitHub's machines. New scripts: `typecheck`, `test:e2e`, `test:e2e:update`, `mock-api`.
 - **Still open (F):** move `ci/github-actions.yml` to `.github/workflows/ci.yml` from your machine (the session's GitHub token can't write workflow files), then turn on Web Analytics in the Vercel project. Custom click events need the Pro plan; on Hobby only page views are counted. If the first CI run's screenshots differ slightly from these Linux ones (font rendering), re-record them from CI as above.
 
+**Extras after F ✅ frontend done, API to do** (frontend branch `redesign`, 2026-12-17)
+
+- **Search:** Ctrl+K also finds blog posts (to `/blog/{slug}`) and lab experiments (to `/lab#lab-{id}`, where each card now has an anchor). "Resume" joins the palette's pages.
+- **`/resume`:** an HTML resume built from the admin data, so it can't go stale like a PDF: name, title, city (from the timezone), email, phone, site, GitHub/LinkedIn, summary (tagline plus the first bio paragraph), experience, selected projects (the case studies), skills and other projects. JSON-LD `ProfilePage`. "Print / save as PDF" uses print styles in `globals.css` (light palette even in dark mode, no navbar, footer or texture, A4 margins, sections kept together), with a "Latest version: …/resume" line at the bottom. "Download PDF" shows when a PDF is uploaded in settings. The navbar, phone menu and recruiter intro "Resume" buttons now open this page; the palette keeps "Download resume (PDF)".
+- **Contact form brief:** "What's this about?" picks a project or a job, defaulting to the visitor's client or recruiter view. Projects add optional project type, budget and timeline (selects); jobs add company, role and job link. They're sent as their own keys (`kind`, `project_type`, `budget`, `timeline`, `company`, `role`, `job_url`) and, until the API stores them, also appended to the message after a `---` line, so they reach you today.
+- **Testimonials where people decide:** `/services` shows up to 3 quotes, project-linked ones first. A case study shows the quotes whose `project_id` matches, as a numbered "What the client said" section.
+- **Related content:** "Similar projects" (up to 3 sharing tags) above previous/next on case studies, and "More notes" (2 posts: shared tags first, then newest) under each post. Ranking is in `src/lib/related.ts`.
+- **Checked:** `tsc`, ESLint and the full Playwright suite (147 passed, 5 desktop-only tests skipped on phone), with `/resume` added to the accessibility and screenshot runs. New tests cover search for posts and lab items, the resume's sections, print styles and its buttons, the contact form for recruiters and clients (payload and appended brief), case-study quotes and similar projects, Services quote order, and the "More notes" order. A dark-mode print to PDF came out clean and light, with selectable text.
+
+**API contract for the extras** (with Phase E, on the API's `redesign` branch):
+
+- **`POST /api/v1/contact`** also accepts, all optional: `kind` (`project` or `job`); for projects `project_type`, `budget` and `timeline` (strings; the frontend's choices are in `ContactForm.tsx`); for jobs `company`, `role` and `job_url` (URL). Store them on the message, and show them in the Filament inbox with a filter by `kind`. Once stored, the frontend can stop appending them to the message text.
+- **Email notification** to the site owner for each new message, with the brief fields, and a reply-to set to the sender.
+- **Automatic reply** to the sender ("Thanks, I'll reply within a day"), with a short summary of what they sent. Queue both emails so the request stays fast.
+- **Testimonials:** a nullable `project_id` (foreign key to projects, null on delete), chosen in the Filament testimonial form and returned as `project_id` by `GET /testimonials`.
+
 ## Content needed from you
 
 - [ ] A one-line pitch and a short bio
