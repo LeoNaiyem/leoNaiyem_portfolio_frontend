@@ -84,10 +84,13 @@ export default function StackOrbit({ icons, children }: StackOrbitProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [Scene, theme]);
 
-  // Same-origin icon URLs through the image optimizer, so WebGL may use them as textures.
+  // Same-origin icon URLs, so WebGL may use them as textures. The image optimizer refuses
+  // SVG, so SVGs go through our own small proxy (src/app/api/icon/route.ts) instead.
   const sceneIcons = icons.map(({ id, icon }) => ({
     id,
-    src: `/_next/image?url=${encodeURIComponent(icon)}&w=128&q=75`,
+    src: isSvg(icon)
+      ? `/api/icon?url=${encodeURIComponent(icon)}`
+      : `/_next/image?url=${encodeURIComponent(icon)}&w=128&q=75`,
   }));
 
   return (
@@ -112,6 +115,10 @@ export default function StackOrbit({ icons, children }: StackOrbitProps) {
       )}
     </div>
   );
+}
+
+function isSvg(url: string) {
+  return url.split(/[?#]/, 1)[0].toLowerCase().endsWith(".svg");
 }
 
 function canRender3D() {

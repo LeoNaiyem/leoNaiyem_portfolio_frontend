@@ -184,10 +184,13 @@ function IconSprite({ src, colors, position }: { src: string; colors: SceneColor
       context.strokeStyle = colors.border;
       context.stroke();
 
+      // An SVG without width/height can report a 0×0 size (Firefox): treat it as square.
       const size = TEXTURE_SIZE * 0.52;
-      const scale = Math.min(size / image.width, size / image.height);
-      const width = image.width * scale;
-      const height = image.height * scale;
+      const naturalWidth = image.naturalWidth || size;
+      const naturalHeight = image.naturalHeight || size;
+      const scale = Math.min(size / naturalWidth, size / naturalHeight);
+      const width = naturalWidth * scale;
+      const height = naturalHeight * scale;
       context.drawImage(image, centre - width / 2, centre - height / 2, width, height);
 
       created = new THREE.CanvasTexture(canvas);
