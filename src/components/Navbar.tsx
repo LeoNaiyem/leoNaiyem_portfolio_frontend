@@ -54,19 +54,24 @@ export default function Navbar({ name, resumeUrl }: { name: string; resumeUrl: s
           <button
             type="button"
             onClick={openCommandPalette}
-            aria-label="Search (Ctrl+K)"
             aria-keyshortcuts="Control+K Meta+K"
             className="flex h-9 items-center gap-2 rounded-full border border-border px-2.5 text-sm text-muted transition-colors duration-150 hover:border-accent/50 hover:text-fg sm:px-3"
           >
             <HiOutlineSearch aria-hidden className="size-4" />
-            <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden font-mono text-[11px] lg:inline">Ctrl K</kbd>
+            {/* The name comes from the visible text (screen-reader-only on phones), so voice
+                control users can say "click Search". The shortcut is in aria-keyshortcuts. */}
+            <span className="sr-only sm:not-sr-only">Search</span>
+            <kbd aria-hidden className="hidden font-mono text-[11px] lg:inline">
+              Ctrl K
+            </kbd>
           </button>
 
           <ThemeToggle />
 
           <a
             href={resumeUrl}
+            data-track="Resume"
+            data-track-from="navbar"
             download
             target="_blank"
             rel="noopener"
@@ -109,6 +114,8 @@ export default function Navbar({ name, resumeUrl }: { name: string; resumeUrl: s
           </ul>
           <a
             href={resumeUrl}
+            data-track="Resume"
+            data-track-from="navbar"
             download
             target="_blank"
             rel="noopener"
