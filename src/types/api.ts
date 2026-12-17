@@ -131,6 +131,72 @@ export interface Brand {
   url: string | null;
 }
 
+/* ---------------------------------------------------------------- Phase E
+ * New endpoints. Until the API ships them they answer 404, and the site treats that
+ * as "no entries yet" (see `getOptional` in src/lib/api.ts).
+ */
+
+/** `GET /services`, in sort order. */
+export interface Service {
+  id: number;
+  title: string;
+  /** One or two sentences. */
+  summary: string | null;
+  /** "What you get": short bullet points. */
+  features: string[];
+  /** Display text, e.g. "From $800". Null hides the price. */
+  price: string | null;
+}
+
+/** `GET /faqs`, in sort order. */
+export interface Faq {
+  id: number;
+  question: string;
+  /** Markdown. */
+  answer: string;
+}
+
+/** `GET /uses`, in sort order. Grouped on the page by `category`. */
+export interface UsesItem {
+  id: number;
+  /** e.g. "Editor & terminal", "Hardware". */
+  category: string;
+  name: string;
+  description: string | null;
+  url: string | null;
+}
+
+/** `GET /posts` (newest first, published only). The list leaves out `body`. */
+export interface Post {
+  id: number;
+  title: string;
+  slug: string;
+  /** Short summary for lists, RSS and social previews. */
+  excerpt: string | null;
+  /** Markdown; only present on `GET /posts/{slug}`. */
+  body?: string;
+  /** Worked out by the API from the body (about 220 words a minute). */
+  reading_minutes: number;
+  cover: string | null;
+  tags: Tag[];
+  published_at: string;
+  updated_at: string | null;
+}
+
+/** `GET /lab`, newest first. */
+export interface LabItem {
+  id: number;
+  title: string;
+  description: string | null;
+  /** Live demo. Shown in an iframe when `embed` is true, else linked. */
+  demo_url: string | null;
+  embed: boolean;
+  code_url: string | null;
+  image: string | null;
+  tags: Tag[];
+  published_at: string | null;
+}
+
 /** Cache tags; each matches the table name Laravel sends to `/api/revalidate`. */
 export const CACHE_TAGS = [
   "settings",
@@ -141,6 +207,11 @@ export const CACHE_TAGS = [
   "experiences",
   "testimonials",
   "brands",
+  "services",
+  "faqs",
+  "uses_items",
+  "posts",
+  "lab_items",
   /** Not a Laravel table: the GitHub contribution graph, refreshed daily. */
   "github",
 ] as const;

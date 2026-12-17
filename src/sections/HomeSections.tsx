@@ -6,8 +6,8 @@ import CaseStudyCard from "@/components/project/CaseStudyCard";
 import SectionHeading from "@/components/SectionHeading";
 import type { About, Brand, ExperienceGroup, Project, Skill } from "@/types/api";
 
-// Sections below the bento grid. Each one moves to its own page in a later phase
-// (/services and /about in Phase E), which is why they stay simple.
+// Sections below the bento grid. /about reuses AboutSection, ExperienceSection and
+// BrandsStrip with its own eyebrows.
 
 const section = "mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6";
 
@@ -39,12 +39,12 @@ export function WorkSection({ caseStudies, total }: { caseStudies: Project[]; to
   );
 }
 
-export function AboutSection({ abouts }: { abouts: About[] }) {
+export function AboutSection({ abouts, eyebrow = "02 — What I do" }: { abouts: About[]; eyebrow?: string }) {
   if (abouts.length === 0) return null;
 
   return (
     <section id="about" aria-labelledby="about-heading" className={section}>
-      <SectionHeading id="about-heading" eyebrow="02 — What I do">
+      <SectionHeading id="about-heading" eyebrow={eyebrow}>
         Good apps mean good business
       </SectionHeading>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -71,10 +71,18 @@ export function AboutSection({ abouts }: { abouts: About[] }) {
   );
 }
 
-export function ExperienceSection({ skills, experiences }: { skills: Skill[]; experiences: ExperienceGroup[] }) {
+export function ExperienceSection({
+  skills,
+  experiences,
+  eyebrow = "03 — Experience",
+}: {
+  skills: Skill[];
+  experiences: ExperienceGroup[];
+  eyebrow?: string;
+}) {
   return (
     <section id="experience" aria-labelledby="experience-heading" className={section}>
-      <SectionHeading id="experience-heading" eyebrow="03 — Experience">
+      <SectionHeading id="experience-heading" eyebrow={eyebrow}>
         Where I&apos;ve worked
       </SectionHeading>
 

@@ -256,6 +256,71 @@
   }
 }
 
+/* Code highlighting (highlight.js classes, added on the server by rehype-highlight).
+   Colours chosen for at least 4.5:1 on the code block background in both themes. */
+[data-theme="light"] {
+  --code-keyword: #8b2fc9;
+  --code-string: #0b7a3e;
+  --code-number: #b45309;
+  --code-comment: #6b7280;
+  --code-title: #1d4ed8;
+  --code-attr: #be185d;
+}
+
+[data-theme="dark"] {
+  --code-keyword: #c792ea;
+  --code-string: #a5d6a7;
+  --code-number: #f5b971;
+  --code-comment: #8b90a8;
+  --code-title: #82aaff;
+  --code-attr: #f78fb3;
+}
+
+.prose-body pre code {
+  & .hljs-keyword,
+  & .hljs-built_in,
+  & .hljs-selector-tag,
+  & .hljs-literal {
+    color: var(--code-keyword);
+  }
+
+  & .hljs-string,
+  & .hljs-regexp,
+  & .hljs-addition {
+    color: var(--code-string);
+  }
+
+  & .hljs-number,
+  & .hljs-symbol,
+  & .hljs-variable,
+  & .hljs-template-variable {
+    color: var(--code-number);
+  }
+
+  & .hljs-comment,
+  & .hljs-quote,
+  & .hljs-meta {
+    color: var(--code-comment);
+    font-style: italic;
+  }
+
+  & .hljs-title,
+  & .hljs-function,
+  & .hljs-section,
+  & .hljs-name {
+    color: var(--code-title);
+  }
+
+  & .hljs-attr,
+  & .hljs-attribute,
+  & .hljs-property,
+  & .hljs-type,
+  & .hljs-tag,
+  & .hljs-deletion {
+    color: var(--code-attr);
+  }
+}
+
 /* Scroll reveals with CSS scroll-driven animations: no JavaScript. Browsers without
    support, and visitors who prefer reduced motion, just see the content. Animates
    `transform` so it doesn't fight the `translate` used by hover lifts. */

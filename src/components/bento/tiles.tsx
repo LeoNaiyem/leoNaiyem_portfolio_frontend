@@ -12,6 +12,7 @@ import {
   HiOutlineMail,
   HiOutlineSparkles,
   HiOutlineStatusOnline,
+  HiOutlinePencilAlt,
 } from "react-icons/hi";
 
 import profile from "@/assets/images/profile.webp";
@@ -20,7 +21,8 @@ import CountUp from "@/components/CountUp";
 import ProjectMedia from "@/components/project/ProjectMedia";
 import type { Contributions } from "@/lib/github";
 import { visibleTags } from "@/lib/projects";
-import type { AvailabilityStatus, ExperienceGroup, Project, Skill, Testimonial } from "@/types/api";
+import { formatDate } from "@/lib/format";
+import type { AvailabilityStatus, ExperienceGroup, Post, Project, Skill, Testimonial } from "@/types/api";
 
 import AudienceSwitch from "./AudienceSwitch";
 import LocalClock from "./LocalClock";
@@ -339,10 +341,36 @@ export function ExperienceTile({ experiences }: { experiences: ExperienceGroup[]
         <p className="mt-1 text-lg leading-snug font-medium">{role.role}</p>
         {role.company && <p className="text-sm text-muted">{role.company}</p>}
         {total > 1 && (
-          <Link href="/#experience" className="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">
+          <Link href="/about#experience" className="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">
             {total - 1} more {total - 1 === 1 ? "role" : "roles"} <HiArrowRight aria-hidden className="size-3.5" />
           </Link>
         )}
+      </div>
+    </Tile>
+  );
+}
+
+/* ------------------------------------------------------------------ Latest note */
+
+/** The newest blog post. Takes the "Latest role" tile's place once a post exists. */
+export function NoteTile({ post }: { post: Post }) {
+  return (
+    <Tile order={ORDER.experience}>
+      <TileLabel icon={HiOutlinePencilAlt}>Latest note</TileLabel>
+      <div className="mt-auto pt-6">
+        <p className="font-mono text-xs text-accent">
+          <time dateTime={post.published_at}>{formatDate(post.published_at)}</time> · {post.reading_minutes} min
+        </p>
+        <Link
+          href={`/blog/${post.slug}`}
+          transitionTypes={["nav-forward"]}
+          className="mt-1 block text-lg leading-snug font-medium hover:text-accent"
+        >
+          {post.title}
+        </Link>
+        <Link href="/blog" className="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">
+          All notes <HiArrowRight aria-hidden className="size-3.5" />
+        </Link>
       </div>
     </Tile>
   );

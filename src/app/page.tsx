@@ -5,6 +5,7 @@ import {
   FeaturedProjectTile,
   GitHubTile,
   IntroTile,
+  NoteTile,
   NowTile,
   StackTile,
   StatusTile,
@@ -17,6 +18,7 @@ import {
   getAbouts,
   getBrands,
   getExperiences,
+  getPosts,
   getProjects,
   getSettings,
   getSkills,
@@ -40,7 +42,7 @@ import ContactSection from "@/sections/ContactSection";
 import { AboutSection, BrandsStrip, ExperienceSection, WorkSection } from "@/sections/HomeSections";
 
 export default async function Home() {
-  const [settings, projects, abouts, skills, experiences, testimonials, brands] = await Promise.all([
+  const [settings, projects, abouts, skills, experiences, testimonials, brands, posts] = await Promise.all([
     getSettings(),
     getProjects(),
     getAbouts(),
@@ -48,6 +50,7 @@ export default async function Home() {
     getExperiences(),
     getTestimonials(),
     getBrands(),
+    getPosts(),
   ]);
 
   const name = settings.name ?? FALLBACK_NAME;
@@ -95,7 +98,7 @@ export default async function Home() {
             />
             <ContactTile email={email} />
             <GitHubTile username={github.username} url={github.url} contributions={contributions} />
-            <ExperienceTile experiences={experiences} />
+            {posts[0] ? <NoteTile post={posts[0]} /> : <ExperienceTile experiences={experiences} />}
           </BentoGrid>
         </div>
 

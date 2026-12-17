@@ -44,7 +44,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     applicationName: name,
     authors: [{ name, url: SITE_URL }],
-    alternates: { canonical: "/" },
+    // Pages that set their own `alternates` replace this whole object, so the blog
+    // pages repeat the RSS link.
+    alternates: { canonical: "/", types: { "application/rss+xml": "/rss.xml" } },
     openGraph: {
       type: "website",
       siteName: name,

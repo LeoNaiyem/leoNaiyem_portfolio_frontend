@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import {
+  HiOutlineBeaker,
   HiOutlineBriefcase,
   HiOutlineCalendar,
   HiOutlineChatAlt2,
@@ -13,7 +14,9 @@ import {
   HiOutlineDesktopComputer,
   HiOutlineDownload,
   HiOutlineHome,
+  HiOutlineLightningBolt,
   HiOutlineMail,
+  HiOutlinePencilAlt,
   HiOutlineMoon,
   HiOutlineSearch,
   HiOutlineSparkles,
@@ -24,7 +27,7 @@ import {
 
 import { SOCIAL_ICONS } from "@/lib/socials";
 import { setAudience, type Audience } from "@/lib/audience";
-import { NAV_LINKS } from "@/lib/site";
+import { NAV_LINKS, PAGE_LINKS } from "@/lib/site";
 import { setTheme, useTheme, type ThemePreference } from "@/lib/theme";
 import { copyToClipboard } from "@/lib/toast";
 import type { Social } from "@/types/api";
@@ -58,9 +61,13 @@ interface CommandPaletteProps {
 
 const NAV_ICONS: Record<string, IconType> = {
   Work: HiOutlineBriefcase,
-  About: HiOutlineSparkles,
-  Experience: HiOutlineUser,
+  Services: HiOutlineSparkles,
+  About: HiOutlineUser,
+  Blog: HiOutlinePencilAlt,
   Contact: HiOutlineChatAlt2,
+  Lab: HiOutlineBeaker,
+  Uses: HiOutlineDesktopComputer,
+  Now: HiOutlineLightningBolt,
 };
 
 const AUDIENCES: { value: Audience; label: string }[] = [
@@ -121,7 +128,7 @@ export default function CommandPalette({ email, resumeUrl, calUrl, projects, soc
 
     return [
       { id: "nav-home", group: "Pages", label: "Home", icon: HiOutlineHome, run: go("/") },
-      ...NAV_LINKS.map((link) => ({
+      ...[...NAV_LINKS, ...PAGE_LINKS].map((link) => ({
         id: `nav-${link.href}`,
         group: "Pages",
         label: link.label,
