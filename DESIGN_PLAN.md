@@ -196,6 +196,30 @@ About 3–4 weeks of focused work.
 - Checked: `tsc`, ESLint, `next build` (static), and a Playwright run (29 checks) covering both audiences and both themes, phone tile order, no overflow, reduced motion, the clock before hydration, carousel, filter, copy-to-toast, and no console errors.
 - **Still open (B):** set `GITHUB_TOKEN` in Vercel for the graph. Fill in the new settings in the admin panel. Mark a featured project. Rename tags (`REACT JS` → `React`) and delete the `ALL` tag; the site already hides it.
 
+**Phase C ✅ done** (branch `redesign` in both repos, 2026-12-16)
+
+- **API:** project columns `role`, `client`, `year`, `problem`, `approach` (Markdown), `results` (JSON `[{value, label}]`, up to 4), `gallery` (JSON `[{image, caption}]`), `video` (MP4/WebM path). A "Case study" section in the Filament project form, with a video upload under Publishing; `body` is now labelled "More details". `GET /projects` adds `role`, `client`, `year` and `video`; `GET /projects/{slug}` also returns `problem`, `approach`, `results` and `gallery` (empty entries dropped). Two new tests; 39 pass.
+- **Which projects are case studies:** the first 3 with **Featured** on, in sort order (`splitProjects` in `src/lib/projects.ts`). Until any are featured, the first 3 projects stand in.
+- **`/projects`:** the case studies as large alternating cards, then "More projects" as a compact list (year, name, stack, links) with a tag filter that offers only the tags used in the list.
+- **Case-study page** (`/projects/[slug]`): eyebrow (year · client), title, summary, hero image or video loop, then numbered sections that appear only when filled: The problem → Approach → Highlights (gallery) → Results (figures) → More details (`body`). A side card (sticky on desktop, first on phones) shows role, client, year, stack and links. Previous/next project at the bottom. Projects with no case-study content show `body` as "Overview".
+- **Video loops** (`LoopVideo`): muted, download nothing until near view, play only while on screen, never for reduced motion (the poster stays).
+- **Transitions:** React `<ViewTransition>`. A project's media (home featured tile, `/projects` cards) morphs into the case-study hero (`share="morph"`, 300ms). Links tagged `nav-forward` / `nav-back` slide the page (250ms); everything else crossfades. The navbar stays pinned. Off for reduced motion. Only one element per page may carry a project's transition name, so the home Work cards don't morph (the featured tile does).
+- **Home:** the Work section shows the 3 case studies (compact) with a link to all projects; the featured tile is the first case study and plays its video loop if it has one. Navbar "Work" now goes to `/projects`; `/projects` is in the sitemap.
+- Next 16 keeps the previous page in the DOM (hidden with React `<Activity>`) for instant back navigation. Tests must count only visible elements.
+- Checked: API tests, `tsc`, ESLint, `next build` (all static), and a Playwright run against a **copy** of the dev database with sample case-study content: card → case study and tile → case study morphs (named media on both sides, `nav-forward` / `nav-back` types, finished without errors), section order, side card, gallery, results, prev/next, 404s, phone layout, reduced motion.
+- **Still open (C):** write the three case studies (problem, approach, results), upload 1600×900 screenshots and 10-second loops, and turn on **Featured** for those three.
+
+**Phase D ✅ done** (branch `redesign`, frontend only, 2026-12-17)
+
+- **3D stack orbit** (`src/components/bento/StackScene.tsx`): React Three Fiber and three.js, with no drei and no model file. A glass core, a wireframe shell, a tilted orbit ring and up to 8 skill icons as camera-facing chips. Drag to spin, with about a second of inertia after you let go. Horizontal drags spin it, and vertical swipes still scroll the page on touch screens.
+- **Lazy loading** (`src/components/bento/StackOrbit.tsx`): the Phase B static orbit renders first. The 3D code (~240 kB gzipped) downloads only once the tile is on screen and the page has loaded and gone idle. It then fades in over the static version.
+- **Fallbacks:** the static orbit stays for "reduce motion" (also if it's turned on later), data saver, under 4 GB of reported memory, and no WebGL.
+- **Low cost:** at most 1.5× device pixels, frames render only on demand (while dragging and during the spin-down), and nothing renders while the tile is off screen. Colours come from the CSS tokens and follow the theme.
+- **Icons:** WebGL needs same-origin pixels. PNG/JPG icons go through `/_next/image`. SVG icons go through `src/app/api/icon/route.ts`, because the optimizer refuses SVG. The route only fetches `.svg` files from `API_URL` / `MEDIA_URL`, caps them at 200 kB and serves them with a sandbox CSP.
+- **Fixes after the first cut:** chips no longer clip at the canvas edge, and the ring no longer draws over the chips (`depthWrite={false}`). SVG skill icons used to be missing from the 3D orbit and now show. `package-lock.json` was out of sync with `package.json` (`npm ci` failed); it has been regenerated.
+- Checked: `tsc`, ESLint, and a Playwright run against a mock API with one SVG and one PNG icon: both chips render in the 3D orbit, "Drag to spin" appears, and the icon route refuses other hosts and non-SVG files.
+- **Still open (D):** none in the frontend. The API's `redesign` branch (Phases B and C) still has to be pushed to GitHub from the machine that has it.
+
 ## Content needed from you
 
 - [ ] A one-line pitch and a short bio
@@ -220,16 +244,3 @@ About 3–4 weeks of focused work.
 - Freelance portfolio guide, Webflow
 - Cooked-folio live-data portfolio, DEV Community
 - Next.js 16 view transitions guide (`node_modules/next/dist/docs/01-app/02-guides/view-transitions.md`)
-
-**Phase C ✅ done** (branch `redesign` in both repos, 2026-12-16)
-
-- **API:** project columns `role`, `client`, `year`, `problem`, `approach` (Markdown), `results` (JSON `[{value, label}]`, up to 4), `gallery` (JSON `[{image, caption}]`), `video` (MP4/WebM path). A "Case study" section in the Filament project form, with a video upload under Publishing; `body` is now labelled "More details". `GET /projects` adds `role`, `client`, `year` and `video`; `GET /projects/{slug}` also returns `problem`, `approach`, `results` and `gallery` (empty entries dropped). Two new tests; 39 pass.
-- **Which projects are case studies:** the first 3 with **Featured** on, in sort order (`splitProjects` in `src/lib/projects.ts`). Until any are featured, the first 3 projects stand in.
-- **`/projects`:** the case studies as large alternating cards, then "More projects" as a compact list (year, name, stack, links) with a tag filter that offers only the tags used in the list.
-- **Case-study page** (`/projects/[slug]`): eyebrow (year · client), title, summary, hero image or video loop, then numbered sections that appear only when filled: The problem → Approach → Highlights (gallery) → Results (figures) → More details (`body`). A side card (sticky on desktop, first on phones) shows role, client, year, stack and links. Previous/next project at the bottom. Projects with no case-study content show `body` as "Overview".
-- **Video loops** (`LoopVideo`): muted, download nothing until near view, play only while on screen, never for reduced motion (the poster stays).
-- **Transitions:** React `<ViewTransition>`. A project's media (home featured tile, `/projects` cards) morphs into the case-study hero (`share="morph"`, 300ms). Links tagged `nav-forward` / `nav-back` slide the page (250ms); everything else crossfades. The navbar stays pinned. Off for reduced motion. Only one element per page may carry a project's transition name, so the home Work cards don't morph (the featured tile does).
-- **Home:** the Work section shows the 3 case studies (compact) with a link to all projects; the featured tile is the first case study and plays its video loop if it has one. Navbar "Work" now goes to `/projects`; `/projects` is in the sitemap.
-- Next 16 keeps the previous page in the DOM (hidden with React `<Activity>`) for instant back navigation. Tests must count only visible elements.
-- Checked: API tests, `tsc`, ESLint, `next build` (all static), and a Playwright run against a **copy** of the dev database with sample case-study content: card → case study and tile → case study morphs (named media on both sides, `nav-forward` / `nav-back` types, finished without errors), section order, side card, gallery, results, prev/next, 404s, phone layout, reduced motion.
-- **Still open (C):** write the three case studies (problem, approach, results), upload 1600×900 screenshots and 10-second loops, and turn on **Featured** for those three.
