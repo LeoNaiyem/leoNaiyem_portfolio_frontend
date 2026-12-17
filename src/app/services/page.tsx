@@ -4,7 +4,8 @@ import { HiCheck, HiOutlineCalendar, HiOutlineMail } from "react-icons/hi";
 import Prose from "@/components/content/Prose";
 import PageHeader, { PAGE_MAIN } from "@/components/PageHeader";
 import PageTransition from "@/components/PageTransition";
-import { getFaqs, getServices, getSettings } from "@/lib/api";
+import TestimonialQuote from "@/components/TestimonialQuote";
+import { getFaqs, getServices, getSettings, getTestimonials } from "@/lib/api";
 import { FALLBACK_EMAIL, FALLBACK_SERVICES, PROCESS_STEPS } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -14,9 +15,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const [services, faqs, settings] = await Promise.all([getServices(), getFaqs(), getSettings()]);
+  const [services, faqs, settings, testimonials] = await Promise.all([getServices(), getFaqs(), getSettings(), getTestimonials()]);
   const offers = services.length > 0 ? services : FALLBACK_SERVICES;
   const email = settings.email ?? FALLBACK_EMAIL;
+  // Quotes tied to a project come first: they're from clients, which is who this page is for.
+  const quotes = [...testimonials].sort((a, b) => Number(Boolean(b.project_id)) - Number(Boolean(a.project_id))).slice(0, 3);
 
   return (
     <PageTransition>
@@ -84,6 +87,19 @@ export default async function ServicesPage() {
                   </summary>
                   <Prose className="mt-3">{faq.answer}</Prose>
                 </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {quotes.length > 0 && (
+          <section aria-labelledby="quotes-heading" className="mt-24">
+            <h2 id="quotes-heading" className="text-3xl font-semibold">
+              What clients say
+            </h2>
+            <div className={`mt-8 grid gap-4 ${quotes.length > 1 ? "md:grid-cols-2" : ""} ${quotes.length > 2 ? "lg:grid-cols-3" : ""}`}>
+              {quotes.map((testimonial) => (
+                <TestimonialQuote key={testimonial.id} testimonial={testimonial} large={quotes.length === 1} />
               ))}
             </div>
           </section>

@@ -9,9 +9,12 @@ import Markdown from "react-markdown";
 
 import JsonLd from "@/components/JsonLd";
 import PageTransition from "@/components/PageTransition";
+import CaseStudyCard from "@/components/project/CaseStudyCard";
 import ProjectMedia from "@/components/project/ProjectMedia";
-import { getProject, getProjects, getSettings } from "@/lib/api";
+import TestimonialQuote from "@/components/TestimonialQuote";
+import { getProject, getProjects, getSettings, getTestimonials } from "@/lib/api";
 import { visibleTags } from "@/lib/projects";
+import { related } from "@/lib/related";
 import { FALLBACK_NAME, SITE_URL } from "@/lib/site";
 import type { Project } from "@/types/api";
 
@@ -59,7 +62,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
-  const [project, projects, settings] = await Promise.all([getProject(slug), getProjects(), getSettings()]);
+  const [project, projects, settings, testimonials] = await Promise.all([getProject(slug), getProjects(), getSettings(), getTestimonials()]);
 
   if (!project) {
     notFound();
@@ -70,6 +73,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const meta = [project.year, project.client].filter(Boolean).join(" · ");
   const results = project.results ?? [];
   const gallery = project.gallery ?? [];
+  const quotes = testimonials.filter((testimonial) => testimonial.project_id === project.id);
+  const similar = related(project, projects, 3);
   const hasCaseStudy = Boolean(project.problem || project.approach || results.length || gallery.length);
 
   // Previous / next in the same order as /projects.
@@ -226,6 +231,16 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 </CaseSection>
               )}
 
+              {quotes.length > 0 && (
+                <CaseSection number={number()} title="What the client said">
+                  <div className="flex flex-col gap-4">
+                    {quotes.map((testimonial) => (
+                      <TestimonialQuote key={testimonial.id} testimonial={testimonial} large />
+                    ))}
+                  </div>
+                </CaseSection>
+              )}
+
               {project.body && (
                 <CaseSection number={number()} title={hasCaseStudy ? "More details" : "Overview"}>
                   <div className="prose-body">
@@ -237,8 +252,21 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             </div>
           </div>
 
+          {similar.length > 0 && (
+            <section aria-labelledby="similar-heading" className="mt-20">
+              <h2 id="similar-heading" className="text-2xl font-semibold">
+                Similar projects
+              </h2>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {similar.map((item) => (
+                  <CaseStudyCard key={item.id} project={item} variant="compact" />
+                ))}
+              </div>
+            </section>
+          )}
+
           {(previous || next) && (
-            <nav aria-label="More projects" className="mt-20 grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
+            <nav aria-label="Previous and next project" className="mt-20 grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
               {previous ? <Neighbour project={previous} direction="previous" /> : <span />}
               {next && <Neighbour project={next} direction="next" />}
             </nav>

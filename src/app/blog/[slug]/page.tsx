@@ -4,12 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HiArrowLeft } from "react-icons/hi";
 
+import PostList from "@/components/blog/PostList";
 import Prose from "@/components/content/Prose";
 import JsonLd from "@/components/JsonLd";
 import PageTransition from "@/components/PageTransition";
 import { getPost, getPosts, getSettings } from "@/lib/api";
 import { formatDate, readingMinutes } from "@/lib/format";
 import { visibleTags } from "@/lib/projects";
+import { related } from "@/lib/related";
 import { FALLBACK_NAME, SITE_URL } from "@/lib/site";
 
 // Same as /projects/[slug]: block on params so crawlers get the full page and a missing
@@ -55,13 +57,15 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const [post, settings] = await Promise.all([getPost(slug), getSettings()]);
+  const [post, posts, settings] = await Promise.all([getPost(slug), getPosts(), getSettings()]);
 
   if (!post) {
     notFound();
   }
 
   const body = post.body ?? "";
+  // Posts sharing tags first, then the newest, so there's always something to read next.
+  const more = related(post, posts, 2, { fill: true });
   const minutes = post.reading_minutes || readingMinutes(body);
   const tags = visibleTags(post.tags);
   const url = `${SITE_URL}/blog/${post.slug}`;
@@ -130,6 +134,15 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           )}
 
           <Prose className="mt-10 text-lg">{body}</Prose>
+
+          {more.length > 0 && (
+            <section aria-labelledby="more-heading" className="mt-20 print:hidden">
+              <h2 id="more-heading" className="mb-2 text-2xl font-semibold">
+                More notes
+              </h2>
+              <PostList posts={more} headingLevel="h3" />
+            </section>
+          )}
         </article>
       </main>
     </PageTransition>

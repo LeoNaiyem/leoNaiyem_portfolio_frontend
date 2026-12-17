@@ -5,7 +5,7 @@ import { visibleTags } from "@/lib/projects";
 import type { Post } from "@/types/api";
 
 /** Posts as a simple dated list: date, title, excerpt, reading time. */
-export default function PostList({ posts }: { posts: Post[] }) {
+export default function PostList({ posts, headingLevel: Heading = "h2" }: { posts: Post[]; headingLevel?: "h2" | "h3" }) {
   return (
     <ol className="divide-y divide-border border-y border-border">
       {posts.map((post) => (
@@ -19,7 +19,7 @@ export default function PostList({ posts }: { posts: Post[] }) {
               {formatDate(post.published_at)}
             </time>
             <div>
-              <h2 className="text-xl font-semibold group-hover:text-accent">{post.title}</h2>
+              <Heading className="text-xl font-semibold group-hover:text-accent">{post.title}</Heading>
               {post.excerpt && <p className="mt-1 text-muted">{post.excerpt}</p>}
               <p className="mt-2 font-mono text-xs text-muted">
                 {post.reading_minutes} min read

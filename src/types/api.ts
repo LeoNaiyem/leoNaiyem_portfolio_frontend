@@ -122,6 +122,11 @@ export interface Testimonial {
   company: string | null;
   feedback: string;
   image: string | null;
+  /**
+   * The project this client worked on, if any. Planned API field: until the API sends
+   * it, case studies show no quote and /services shows the first testimonials.
+   */
+  project_id?: number | null;
 }
 
 export interface Brand {
