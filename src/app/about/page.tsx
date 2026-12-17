@@ -67,8 +67,9 @@ export default async function AboutPage() {
             width={576}
             height={720}
             priority
-            sizes="(min-width: 768px) 288px, 100vw"
-            className="aspect-[4/5] w-full rounded-3xl border border-border bg-surface object-cover"
+            // Capped at 20rem on phones: a full-width portrait was the page's slowest paint.
+            sizes="(min-width: 768px) 288px, 320px"
+            className="mx-auto aspect-[4/5] w-full max-w-80 rounded-3xl border border-border bg-surface object-cover md:max-w-none"
           />
         </div>
 

@@ -21,7 +21,7 @@ import CountUp from "@/components/CountUp";
 import ProjectMedia from "@/components/project/ProjectMedia";
 import type { Contributions } from "@/lib/github";
 import { visibleTags } from "@/lib/projects";
-import { formatDate } from "@/lib/format";
+import { formatDate, markdownPreview } from "@/lib/format";
 import type { AvailabilityStatus, ExperienceGroup, Post, Project, Skill, Testimonial } from "@/types/api";
 
 import AudienceSwitch from "./AudienceSwitch";
@@ -96,6 +96,8 @@ export function IntroTile({ name, title, tagline, resumeUrl, bookingUrl, githubU
           {/* Client view */}
           <a
             href={bookingUrl}
+            data-track="Hire me"
+            data-track-from="intro"
             {...(bookingIsExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className={`${primaryButton} inline-flex recruiter:hidden`}
           >
@@ -106,7 +108,15 @@ export function IntroTile({ name, title, tagline, resumeUrl, bookingUrl, githubU
           </Link>
 
           {/* Recruiter view */}
-          <a href={resumeUrl} download target="_blank" rel="noopener" className={`${primaryButton} hidden recruiter:inline-flex`}>
+          <a
+            href={resumeUrl}
+            download
+            target="_blank"
+            rel="noopener"
+            data-track="Resume"
+            data-track-from="intro"
+            className={`${primaryButton} hidden recruiter:inline-flex`}
+          >
             <HiOutlineDownload aria-hidden className="size-4" /> Download resume
           </a>
           <a href={githubUrl} target="_blank" rel="noopener noreferrer me" className={`${secondaryButton} hidden recruiter:inline-flex`}>
@@ -301,12 +311,21 @@ export function NowTile({ text, updatedAt }: { text: string; updatedAt: string |
   return (
     <Tile order={ORDER.now}>
       <TileLabel icon={HiOutlineLightningBolt}>Now</TileLabel>
-      <p className="mt-4 line-clamp-4 text-fg">{text}</p>
-      {updated && (
-        <p className="mt-auto pt-3 font-mono text-xs text-muted">
-          Updated <time dateTime={updatedAt}>{updated}</time>
-        </p>
-      )}
+      {/* The Now text is Markdown (rendered in full on /now); the tile shows its first paragraph. */}
+      <p className="mt-4 line-clamp-4 text-fg">{markdownPreview(text)}</p>
+      <p className="mt-auto flex items-center justify-between gap-2 pt-3 font-mono text-xs text-muted">
+        {updated ? (
+          <span>
+            Updated <time dateTime={updatedAt}>{updated}</time>
+          </span>
+        ) : (
+          <span />
+        )}
+        <Link href="/now" transitionTypes={["nav-forward"]} className="inline-flex items-center gap-1 font-sans text-sm text-accent hover:underline">
+          More <span className="sr-only">about what I&apos;m doing now</span>
+          <HiArrowRight aria-hidden className="size-3.5" />
+        </Link>
+      </p>
     </Tile>
   );
 }
