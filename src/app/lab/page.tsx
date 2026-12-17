@@ -45,7 +45,7 @@ function LabCard({ item }: { item: LabItem }) {
   const tags = visibleTags(item.tags);
 
   return (
-    <li className="reveal flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
+    <li id={`lab-${item.id}`} className="reveal flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-border bg-surface">
       {item.embed && item.demo_url ? (
         // Sandboxed and lazy: a demo can't reach this page, and loads only near view.
         <iframe

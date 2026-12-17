@@ -6,7 +6,7 @@ import CommandPalette from "@/components/CommandPalette";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Toaster from "@/components/Toaster";
-import { getProjects, getSettings } from "@/lib/api";
+import { getLabItems, getPosts, getProjects, getSettings } from "@/lib/api";
 import { FALLBACK_EMAIL, FALLBACK_NAME, FALLBACK_RESUME, SITE_URL } from "@/lib/site";
 import { AUDIENCE_SCRIPT, THEME_SCRIPT } from "@/lib/head-scripts";
 
@@ -61,7 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [settings, projects] = await Promise.all([getSettings(), getProjects()]);
+  const [settings, projects, posts, labItems] = await Promise.all([getSettings(), getProjects(), getPosts(), getLabItems()]);
   const resumeUrl = settings.resume ?? FALLBACK_RESUME;
   const name = settings.name ?? FALLBACK_NAME;
 
@@ -85,7 +85,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         >
           Skip to content
         </a>
-        <Navbar name={name} resumeUrl={resumeUrl} />
+        <Navbar name={name} />
         {children}
         <Footer name={name} socials={settings.socials} />
         <CommandPalette
@@ -93,6 +93,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           resumeUrl={resumeUrl}
           calUrl={settings.cal_url}
           projects={projects.map(({ title, slug }) => ({ title, slug }))}
+          posts={posts.map(({ title, slug }) => ({ title, slug }))}
+          labItems={labItems.map(({ id, title }) => ({ id, title }))}
           socials={settings.socials}
         />
         <Toaster />

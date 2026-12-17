@@ -12,6 +12,7 @@ import {
   HiOutlineClipboardCopy,
   HiOutlineCollection,
   HiOutlineDesktopComputer,
+  HiOutlineDocumentText,
   HiOutlineDownload,
   HiOutlineHome,
   HiOutlineLightningBolt,
@@ -56,6 +57,8 @@ interface CommandPaletteProps {
   resumeUrl: string;
   calUrl: string | null;
   projects: { title: string; slug: string }[];
+  posts: { title: string; slug: string }[];
+  labItems: { id: number; title: string }[];
   socials: Social[];
 }
 
@@ -68,6 +71,7 @@ const NAV_ICONS: Record<string, IconType> = {
   Lab: HiOutlineBeaker,
   Uses: HiOutlineDesktopComputer,
   Now: HiOutlineLightningBolt,
+  Resume: HiOutlineDocumentText,
 };
 
 const AUDIENCES: { value: Audience; label: string }[] = [
@@ -81,7 +85,7 @@ const THEMES: { value: ThemePreference; label: string; icon: IconType }[] = [
   { value: "system", label: "System theme", icon: HiOutlineDesktopComputer },
 ];
 
-export default function CommandPalette({ email, resumeUrl, calUrl, projects, socials }: CommandPaletteProps) {
+export default function CommandPalette({ email, resumeUrl, calUrl, projects, posts, labItems, socials }: CommandPaletteProps) {
   const router = useRouter();
   const { preference } = useTheme();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -143,6 +147,22 @@ export default function CommandPalette({ email, resumeUrl, calUrl, projects, soc
         icon: HiOutlineCollection,
         run: go(`/projects/${project.slug}`),
       })),
+      ...posts.map((post) => ({
+        id: `post-${post.slug}`,
+        group: "Blog",
+        label: post.title,
+        keywords: "blog post note article",
+        icon: HiOutlinePencilAlt,
+        run: go(`/blog/${post.slug}`),
+      })),
+      ...labItems.map((item) => ({
+        id: `lab-${item.id}`,
+        group: "Lab",
+        label: item.title,
+        keywords: "lab experiment demo",
+        icon: HiOutlineBeaker,
+        run: go(`/lab#lab-${item.id}`),
+      })),
       {
         id: "copy-email",
         group: "Actions",
@@ -176,7 +196,7 @@ export default function CommandPalette({ email, resumeUrl, calUrl, projects, soc
       {
         id: "resume",
         group: "Actions",
-        label: "Download resume",
+        label: "Download resume (PDF)",
         keywords: "cv pdf",
         icon: HiOutlineDownload,
         run: () => downloadFile(resumeUrl),
@@ -213,7 +233,7 @@ export default function CommandPalette({ email, resumeUrl, calUrl, projects, soc
         };
       }),
     ];
-  }, [router, projects, email, resumeUrl, calUrl, preference, socials]);
+  }, [router, projects, posts, labItems, email, resumeUrl, calUrl, preference, socials]);
 
   const results = useMemo(() => filterCommands(commands, query), [commands, query]);
   const activeIndex = Math.min(active, Math.max(results.length - 1, 0));
