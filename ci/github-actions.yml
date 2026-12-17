@@ -1,0 +1,94 @@
+# Copy this file to .github/workflows/ci.yml to turn CI on (it was added from a session
+# whose GitHub token may not write workflow files):
+#   mkdir -p .github/workflows && git mv ci/github-actions.yml .github/workflows/ci.yml
+
+name: CI
+
+on:
+  push:
+    branches: [main, redesign]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: "Re-record the Playwright screenshots and upload them as an artifact"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Every job builds against the mock API (tests/mock-api.mjs), not real content.
+  API_URL: http://localhost:8000
+  NEXT_PUBLIC_API_URL: http://localhost:8000
+  NEXT_PUBLIC_SITE_URL: http://localhost:3100
+
+jobs:
+  checks:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+  e2e:
+    name: Playwright (accessibility, smoke, screenshots)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Playwright starts the mock API and a production build itself (playwright.config.ts).
+      - name: Run tests
+        if: ${{ !inputs.update_snapshots }}
+        run: npm run test:e2e
+      - name: Re-record screenshots
+        if: ${{ inputs.update_snapshots }}
+        run: npm run test:e2e:update -- --grep @visual
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_snapshots }}
+        with:
+          name: screenshots
+          path: tests/__screenshots__
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse budget (mobile, 90+)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start the mock API
+        run: node tests/mock-api.mjs &
+      - run: npm run build
+      # Fails the job if any page's median score drops below the floors in lighthouserc.json.
+      - run: npx -y @lhci/cli@0.15.x autorun
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: lighthouse
+          path: .lighthouseci
+          retention-days: 7

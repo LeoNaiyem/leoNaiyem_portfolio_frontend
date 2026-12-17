@@ -48,6 +48,20 @@ production, the API must be on a public host.
 - Projects published after a deploy are rendered fully on their first visit and then
   cached. Unknown slugs return a real 404.
 
+## Tests
+
+Tests run against a production build that reads a mock API (`tests/mock-api.mjs`), so they don't need Laravel or real content. Playwright starts both servers itself.
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e                  # accessibility (axe), smoke tests and screenshots
+npm run test:e2e:update           # re-record screenshots after an intended design change
+```
+
+- Screenshots in `tests/__screenshots__` are recorded on Linux. On Windows or macOS, skip them with `npx playwright test --grep-invert @visual`. To re-record them on GitHub's machines, run the CI workflow by hand with "update snapshots" ticked and download the `screenshots` artifact.
+- Lighthouse: `npm run mock-api` in one terminal, then `API_URL=http://localhost:8000 npm run build` and `npx @lhci/cli autorun`. Floors are in `lighthouserc.json` (mobile: performance, best practices and SEO 90, accessibility 95).
+- CI runs lint, types, Playwright and Lighthouse on every push to `main` or `redesign` and on pull requests. The workflow is stored at `ci/github-actions.yml` until it's moved to `.github/workflows/ci.yml` (see the comment at its top).
+
 ## Structure
 
 ```
