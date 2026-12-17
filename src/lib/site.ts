@@ -16,6 +16,7 @@ export const PAGE_LINKS = [
   { label: "Lab", href: "/lab" },
   { label: "Uses", href: "/uses" },
   { label: "Now", href: "/now" },
+  { label: "Resume", href: "/resume" },
 ] as const;
 
 // Used when the matching settings field is empty in the admin panel.

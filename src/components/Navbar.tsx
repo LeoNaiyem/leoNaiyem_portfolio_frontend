@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
-import { HiMenuAlt4, HiOutlineDownload, HiOutlineSearch, HiX } from "react-icons/hi";
+import { HiMenuAlt4, HiOutlineDocumentText, HiOutlineSearch, HiX } from "react-icons/hi";
 
 import { openCommandPalette } from "@/components/CommandPalette";
 import ThemeToggle from "@/components/ThemeToggle";
 import { NAV_LINKS } from "@/lib/site";
 
-export default function Navbar({ name, resumeUrl }: { name: string; resumeUrl: string }) {
+export default function Navbar({ name }: { name: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
 
@@ -24,7 +24,7 @@ export default function Navbar({ name, resumeUrl }: { name: string; resumeUrl: s
     <header
       // Pinned during page transitions (see globals.css).
       style={{ viewTransitionName: "site-header" }}
-      className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-bg/75 backdrop-blur-md"
+      className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-bg/75 backdrop-blur-md print:hidden"
     >
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href="/" className="group flex items-center gap-2.5 rounded-md" onClick={() => setMenuOpen(false)}>
@@ -68,18 +68,15 @@ export default function Navbar({ name, resumeUrl }: { name: string; resumeUrl: s
 
           <ThemeToggle />
 
-          <a
-            href={resumeUrl}
+          <Link
+            href="/resume"
             data-track="Resume"
             data-track-from="navbar"
-            download
-            target="_blank"
-            rel="noopener"
             className="hidden h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-medium text-accent-fg transition-[filter,translate] duration-150 hover:-translate-y-px hover:brightness-110 sm:flex"
           >
-            <HiOutlineDownload aria-hidden className="size-4" />
+            <HiOutlineDocumentText aria-hidden className="size-4" />
             Resume
-          </a>
+          </Link>
 
           <button
             type="button"
@@ -112,18 +109,16 @@ export default function Navbar({ name, resumeUrl }: { name: string; resumeUrl: s
               </li>
             ))}
           </ul>
-          <a
-            href={resumeUrl}
+          <Link
+            href="/resume"
+            onClick={() => setMenuOpen(false)}
             data-track="Resume"
             data-track-from="navbar"
-            download
-            target="_blank"
-            rel="noopener"
             className="mt-3 flex h-11 items-center justify-center gap-2 rounded-full bg-accent font-medium text-accent-fg"
           >
-            <HiOutlineDownload aria-hidden className="size-4" />
-            Download resume
-          </a>
+            <HiOutlineDocumentText aria-hidden className="size-4" />
+            Resume
+          </Link>
         </div>
       )}
     </header>

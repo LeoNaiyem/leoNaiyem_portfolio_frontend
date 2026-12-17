@@ -31,7 +31,6 @@ import {
   FALLBACK_GITHUB,
   FALLBACK_NAME,
   FALLBACK_PHONE,
-  FALLBACK_RESUME,
   FALLBACK_TAGLINE,
   FALLBACK_TIMEZONE,
   FALLBACK_TITLE,
@@ -83,7 +82,6 @@ export default async function Home() {
               name={name}
               title={settings.title ?? FALLBACK_TITLE}
               tagline={settings.tagline ?? FALLBACK_TAGLINE}
-              resumeUrl={settings.resume ?? FALLBACK_RESUME}
               bookingUrl={settings.cal_url ?? "/#contact"}
               githubUrl={github.url}
             />

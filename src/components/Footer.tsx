@@ -7,7 +7,7 @@ import type { Social } from "@/types/api";
 
 export default function Footer({ name, socials }: { name: string; socials: Social[] }) {
   return (
-    <footer className="mt-10 border-t border-border">
+    <footer className="mt-10 border-t border-border print:hidden">
       <nav aria-label="Footer" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
         <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted sm:justify-start">
           {[...NAV_LINKS, ...PAGE_LINKS].map((link) => (

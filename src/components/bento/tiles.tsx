@@ -7,7 +7,7 @@ import {
   HiOutlineChatAlt2,
   HiOutlineClock,
   HiOutlineCube,
-  HiOutlineDownload,
+  HiOutlineDocumentText,
   HiOutlineLightningBolt,
   HiOutlineMail,
   HiOutlineSparkles,
@@ -62,12 +62,11 @@ interface IntroTileProps {
   name: string;
   title: string;
   tagline: string;
-  resumeUrl: string;
   bookingUrl: string;
   githubUrl: string;
 }
 
-export function IntroTile({ name, title, tagline, resumeUrl, bookingUrl, githubUrl }: IntroTileProps) {
+export function IntroTile({ name, title, tagline, bookingUrl, githubUrl }: IntroTileProps) {
   const bookingIsExternal = bookingUrl.startsWith("http");
 
   return (
@@ -108,17 +107,15 @@ export function IntroTile({ name, title, tagline, resumeUrl, bookingUrl, githubU
           </Link>
 
           {/* Recruiter view */}
-          <a
-            href={resumeUrl}
-            download
-            target="_blank"
-            rel="noopener"
+          <Link
+            href="/resume"
+            transitionTypes={["nav-forward"]}
             data-track="Resume"
             data-track-from="intro"
             className={`${primaryButton} hidden recruiter:inline-flex`}
           >
-            <HiOutlineDownload aria-hidden className="size-4" /> Download resume
-          </a>
+            <HiOutlineDocumentText aria-hidden className="size-4" /> View resume
+          </Link>
           <a href={githubUrl} target="_blank" rel="noopener noreferrer me" className={`${secondaryButton} hidden recruiter:inline-flex`}>
             <BsGithub aria-hidden className="size-4" /> GitHub
           </a>
